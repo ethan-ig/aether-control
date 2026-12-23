@@ -255,6 +255,26 @@ header h1{margin-top:0;color:#f9f4df}
 .tape{min-height:29px;margin-top:5px}
 @media(prefers-reduced-motion:reduce){.health-console.received .signal-board .lamp{animation:none}}
 @media(max-width:670px){.health-console{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}.readout{align-self:start}.shell aside{padding:4px 5px}.shell main{padding-inline:8px}}
+
+/* The time rotor surrounds the calibrated gauge without adding a new measurement. */
+.gauge .rotor-rail{fill:none;stroke:#95a7a2;stroke-width:.55;opacity:.58}
+.gauge .rotor-rivet{fill:#0a1e2a;stroke:#94aaa8;stroke-width:.7}
+.gauge .rotor-lens{fill:none;stroke:#8eab9b;stroke-width:3.7;stroke-dasharray:3.2 1.8;opacity:.28}
+.gauge .rotor-light{fill:none;stroke:#ffefac;stroke-width:2.8;stroke-dasharray:17 83;opacity:0;
+ filter:drop-shadow(0 0 3px #ffe292) drop-shadow(0 0 6px #aef4d3b0)}
+.gauge .rotor-echo{fill:none;stroke:#a7f7e3;stroke-width:1.1;stroke-dasharray:9 91;opacity:0}
+.health-console[data-link=live] .rotor-lens{stroke:#a7d9c2;opacity:.56}
+.health-console.rotor-running .rotor-light{animation:rotor-traverse 1.65s cubic-bezier(.23,.62,.34,1) 1}
+.health-console.rotor-running .rotor-echo{animation:rotor-traverse 1.65s cubic-bezier(.23,.62,.34,1) 1 .11s}
+@keyframes rotor-traverse{0%{stroke-dashoffset:16;opacity:0}15%{opacity:1}72%{opacity:.9}100%{stroke-dashoffset:-86;opacity:0}}
+.fascia-controls{display:flex;align-items:center;justify-content:center;gap:6px}
+.fascia-controls #rotor-test{min-width:78px;padding-inline:8px;margin-left:5px;background:linear-gradient(#364e50,#132e3b);color:#fff2bb;font:700 11px var(--mono);letter-spacing:.03em;border-color:#aa9d73}
+.fascia-controls #rotor-test::after{content:none}
+.fascia-controls #rotor-test[data-testing=true]{background:linear-gradient(#f3dfa8,#c1a463);color:#231b0c;box-shadow:inset 0 1px #fff4d7,inset 0 -3px #8e7440}
+@media (prefers-reduced-motion:reduce){
+ .health-console.rotor-running .rotor-light,.health-console.rotor-running .rotor-echo{animation:none}
+ .health-console.rotor-running .rotor-lens{opacity:.95;stroke:#ffebb5}
+}
 </style></head>
 <body>
 <div class="shell">
@@ -274,7 +294,7 @@ header h1{margin-top:0;color:#f9f4df}
    <div class="gauge-label"><strong id="health-score">—</strong><span id="health-state">Checking</span></div>
   </div>
   <p class="subtle" id="health-summary" role="status">Waiting for rack readings.</p>
-  <button id="health-open">View health details</button>
+  <div class="fascia-controls"><button id="health-open">View health details</button><button id="rotor-test" type="button" aria-label="Test the time rotor lamp">Lamp test</button></div>
  </div>
  <section class="readout" id="health-aether" aria-label="Aether quick readings">
   <div class="module-id" aria-hidden="true"><span>Communications</span><span>02</span></div><div><h3>Aether</h3><p class="readout-state">Mac mini · iMessage bridge</p></div>
@@ -757,6 +777,13 @@ function instrument(value, large=false){
   else ticks+=line(point(percent,76),point(percent,86));
  }
  if(large){
+  for(const [name,radius] of [['rotor-rail',99],['rotor-lens',95],['rotor-light',95],['rotor-echo',98]]){
+   svgNode('circle',{class:name,cx:110,cy:88,r:radius,pathLength:100,transform:'rotate(-90 110 88)'},svg);
+  }
+  for(const degrees of [45,135,225,315]){
+   const a=degrees*Math.PI/180;
+   svgNode('circle',{class:'rotor-rivet',cx:(110+99*Math.cos(a)).toFixed(2),cy:(88+99*Math.sin(a)).toFixed(2),r:1.65},svg);
+  }
   svgNode('circle',{class:'bezel',cx:110,cy:88,r:92},svg);
   svgNode('circle',{class:'ring',cx:110,cy:88,r:68},svg);
   for(const [cx,cy] of [[22,88],[198,88],[110,0],[110,176]]) {
@@ -841,18 +868,39 @@ function renderTrace(){
  if(d)svgNode('path',{class:'trace-line',d},svg);
  return wrap;
 }
+let rotorTimer=0, rotorTesting=false;
+function stopRotor(){
+ clearTimeout(rotorTimer);rotorTimer=0;rotorTesting=false;
+ el('health-home').classList.remove('rotor-running');
+ el('rotor-test').dataset.testing='false';
+ el('rotor-test').textContent='Lamp test';
+}
+function sweepRotor(isTest=false){
+ if(rotorTesting&&!isTest)return;
+ clearTimeout(rotorTimer);rotorTesting=isTest;
+ const consolePanel=el('health-home');
+ consolePanel.classList.remove('rotor-running');
+ void consolePanel.offsetWidth;
+ consolePanel.classList.add('rotor-running');
+ el('rotor-test').dataset.testing=String(isTest);
+ el('rotor-test').textContent=isTest?'Testing…':'Lamp test';
+ rotorTimer=setTimeout(stopRotor,1800);
+}
+el('rotor-test').onclick=()=>sweepRotor(true);
 function paintTelemetryLink(){
  const consolePanel=el('health-home'),label=el('telemetry-link');
  const link=!switchLive?'demo':monitorFailed?'lost':snapshot?.overworld?.state==='online'?'live':snapshot?'partial':'waiting';
  consolePanel.dataset.link=link;
  label.textContent={demo:'Demo signal',lost:'Signal lost',live:'TARDIS signal',partial:'Pi only · no TARDIS signal',waiting:'Waiting for signal'}[link];
  if(link!=='live'&&link!=='partial')consolePanel.classList.remove('received');
+ if(link!=='live'&&!rotorTesting&&rotorTimer)stopRotor();
 }
 function pulseTelemetry(){
  const consolePanel=el('health-home');
  consolePanel.classList.remove('received');
  void consolePanel.offsetWidth;
  consolePanel.classList.add('received');
+ if(snapshot?.overworld?.state==='online')sweepRotor();
 }
 function quickReadout(target,group){
  const box=el(target);box.textContent='';

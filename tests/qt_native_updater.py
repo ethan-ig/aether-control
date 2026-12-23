@@ -36,6 +36,11 @@ script = r"""(async()=>{
   assert(el('health-home').dataset.link==='live'&&el('telemetry-link').textContent==='TARDIS signal','lamp tracks actual telemetry');
   assert(el('health-overworld').querySelector('.trace-last')&&el('health-overworld').textContent.includes('1 sample'),'CPU trace contains the received reading');
   assert(document.querySelector('aside').getBoundingClientRect().top>el('health-home').getBoundingClientRect().bottom,'controls dock below the console');
+  assert(el('health-home').classList.contains('rotor-running')&&el('main-instrument').querySelectorAll('.rotor-rivet').length===4,'fresh data starts the time rotor');
+  const settledScore=el('health-score').textContent;
+  el('rotor-test').click();
+  assert(el('rotor-test').dataset.testing==='true'&&el('health-score').textContent===settledScore,'lamp test does not change the reading');
+  stopRotor();
   const face=el('main-instrument').firstChild;
   assert(document.querySelector('.mark .glass'),'police-box window emblem is shown');
   await new Promise(r=>setTimeout(r,500));
@@ -50,7 +55,8 @@ script = r"""(async()=>{
   snapshot={...good,overworld:{state:'unconfigured'}};paintHealth();
   assert(el('health-score').textContent==='—'&&!el('main-instrument').querySelector('.needle'),'missing Proxmox has no fabricated needle');
   assert(el('health-overworld').textContent.includes('Telemetry not configured')&&!el('health-overworld').textContent.includes('96.0%'),'quick readings clear stale values');
-  snapshot=null;monitorFailed=true;paintHealth();
+  sweepRotor();snapshot=null;monitorFailed=true;paintHealth();
+  assert(!el('health-home').classList.contains('rotor-running'),'lost signal cancels automatic sweep');
   assert(el('health-state').textContent==='Critical','lost Pi has no stale readings');
   assert(el('health-home').dataset.link==='lost'&&el('telemetry-link').textContent==='Signal lost'&&!el('health-home').classList.contains('received'),'stale console settles without flashing');
   recordTelemetry(null);recordTelemetry(35);paintHealth();
