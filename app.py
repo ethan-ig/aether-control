@@ -11,14 +11,14 @@ from urllib.parse import urlsplit
 import psutil
 import requests
 from dotenv import load_dotenv
-from flask import Flask, jsonify, render_template, request, send_from_directory
+from flask import Flask, jsonify, redirect, request, send_from_directory
 
 from db import EventLog
 from govee import GoveeClient, GoveeError
 
 load_dotenv()
 
-APP_VERSION = "2.0-preview.2"
+APP_VERSION = "2.0-preview.3"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 PREVIOUS_HEAD_FILE = os.path.join(DATA_DIR, "previous-update-head")
@@ -416,7 +416,7 @@ def _schedule_reboot():
 
 @app.get("/legacy")
 def index():
-    return render_template("index.html", version=APP_VERSION)
+    return redirect("/?update=1" if request.args.get("update") == "1" else "/")
 
 
 @app.get("/")

@@ -35,6 +35,12 @@ main{padding:9px 17px 6px}header{min-height:47px;margin-bottom:7px}h1{font-size:
 .switch-confirm .subtle{margin:5px 0 9px}
 .services .confirm{border:0;padding:14px;border-radius:0}
 @media(max-width:660px){.shell aside{padding:3px 5px}.brand{display:none}main{padding:8px}.rail-buttons{margin-left:2px}}
+.updater .card{border-color:var(--line);max-width:650px}.updater .top{margin-bottom:5px}
+#update-status{min-height:1.25em;margin:7px 0;color:var(--muted);font-size:14px}
+#update-changes{margin:5px 0 9px;padding-left:24px;max-height:100px;overflow-y:auto;touch-action:pan-y;overflow-wrap:anywhere}
+#update-changes:empty{display:none}
+#update-changes li{padding:4px 0}
+#update-install,#update-apply{background:#a3d6ff;color:#172635;border-color:#a3d6ff}
 </style></head>
 <body>
 <div class="shell">
@@ -81,11 +87,29 @@ main{padding:9px 17px 6px}header{min-height:47px;margin-bottom:7px}h1{font-size:
 <div class="line"><div><h3>USB switchboard</h3><p class="subtle">Simulate a missing switchboard.</p></div><button id="usb-control"></button></div>
 <div class="line"><div><h3>Join Aether</h3><p class="subtle">Test tunnel loss without stopping the world.</p></div><button id="tunnel"></button></div></div>
 <div class="card"><div class="top"><div><h2>Panel settings</h2><p class="subtle" id="update-hint">Rotation affects this panel only.</p></div><div class="buttons">
-<button id="flip-display" type="button">Rotate 180°</button><a class="update-link" id="updater-link" href="/legacy?update=1" hidden>Open updater</a>
+<button id="flip-display" type="button">Rotate 180°</button><button id="updater-link" type="button" hidden>Software updates</button>
 </div></div></div>
 </section>
 <footer class="tape" aria-live="polite"><strong>Latest</strong><span id="latest"></span></footer>
 </main>
+<div id="update-dialog" class="switch-confirm updater" role="dialog" aria-modal="true" aria-labelledby="update-title" hidden>
+ <div class="card">
+  <div class="top"><div><p class="kicker">Aether Control</p><h2 id="update-title">Software updates</h2></div>
+   <button id="update-close" type="button">Close</button></div>
+  <p id="update-versions" class="subtle"></p>
+  <p id="update-status" role="status" aria-live="polite"></p>
+  <ol id="update-changes"></ol>
+  <div class="buttons" id="update-actions">
+    <button id="update-refresh" type="button">Check again</button>
+    <button id="update-rollback" type="button" hidden>Rollback</button>
+    <button id="update-install" type="button" hidden>Install update</button>
+  </div>
+  <div class="buttons" id="update-confirm" hidden>
+    <button id="update-cancel" type="button">Cancel</button>
+    <button id="update-apply" type="button">Confirm and reboot Pi</button>
+  </div>
+ </div>
+</div>
 </div>
 <script>
 'use strict';
@@ -95,7 +119,7 @@ const state={link:'fresh', usb:true, vm:'Off', world:'Offline', join:false, conf
 const pages=Object.keys(titles);let currentPage='rack';
 function step(direction){const next=pages[pages.indexOf(currentPage)+direction];if(next)show(next)}
 function show(page){
- if(!pages.includes(page))return;
+ if(!pages.includes(page)||!el('update-dialog').hidden)return;
  const direction=pages.indexOf(page)-pages.indexOf(currentPage);
  currentPage=page;
  el('mode-badge').textContent=page==='switches'&&switchLive?'LIVE SWITCHES':'OFFLINE DEMO';
@@ -236,7 +260,7 @@ el('switch-apply').onclick=async()=>{
 };
 el('prev-view').onclick=()=>step(-1);el('next-view').onclick=()=>step(1);
 document.addEventListener('keydown',e=>{
- if(!el('switch-confirm').hidden||!el('confirm').hidden)return;
+ if(!el('switch-confirm').hidden||!el('confirm').hidden||!el('update-dialog').hidden)return;
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
 });
 const rotationKey='aether-panel-flipped-v1';
@@ -255,7 +279,7 @@ applyFlip();
 
 let swipe=null, blockClickUntil=0;
 const gestureSurface=document.querySelector('.shell');
-const modalOpen=()=>!el('switch-confirm').hidden||!el('confirm').hidden;
+const modalOpen=()=>!el('switch-confirm').hidden||!el('confirm').hidden||!el('update-dialog').hidden;
 gestureSurface.addEventListener('pointerdown',e=>{
  blockClickUntil=0;
  if(!e.isPrimary||e.button!==0||modalOpen()){swipe=null;return}
@@ -275,6 +299,87 @@ window.addEventListener('pointerup',e=>{
 gestureSurface.addEventListener('click',e=>{
  if(e.detail>0&&Date.now()<blockClickUntil){e.preventDefault();e.stopImmediatePropagation()}
 },true);
+let updateState=null, updateBusy=false, updateIntent=null, waitingForReboot=false, updateSequence=0;
+function updateMessage(message){el('update-status').textContent=message}
+function renderUpdater(){
+ const state=updateState;
+ el('update-versions').textContent=state?'Installed: '+(state.local_version||'unknown')+' · Available: '+(state.remote_version||'unknown'):'';
+ el('update-close').disabled=updateBusy;
+ el('update-refresh').disabled=updateBusy;
+ el('update-actions').hidden=Boolean(updateIntent)||waitingForReboot;
+ el('update-confirm').hidden=!updateIntent||waitingForReboot;
+ el('update-cancel').disabled=updateBusy;
+ el('update-apply').disabled=updateBusy;
+ el('update-install').hidden=!(state&&state.available&&!state.dirty);
+ el('update-rollback').hidden=!(state&&state.rollback_available&&!state.dirty);
+ el('update-install').disabled=updateBusy;
+ el('update-rollback').disabled=updateBusy;
+ const changes=el('update-changes');changes.textContent='';
+ if(state&&Array.isArray(state.commits)){
+  for(const commit of state.commits.slice(0,8)){
+   const entry=document.createElement('li');entry.textContent=commit.subject||'Update';changes.appendChild(entry);
+  }
+ }
+}
+async function checkForUpdates(){
+ if(!switchLive||updateBusy||waitingForReboot)return;
+ updateState=null;updateIntent=null;const sequence=++updateSequence;
+ updateMessage('Checking GitHub…');renderUpdater();el('update-refresh').disabled=true;
+ try{
+  const reply=await fetch('/api/update/status',{cache:'no-store'});
+  const data=await reply.json();
+  if(sequence!==updateSequence)return;
+  if(!reply.ok||!data.ok)throw Error(data.error||'Could not check for updates.');
+  updateState=data;
+  updateMessage(data.dirty?'Local changes prevent install or rollback.':data.available?'An update is available. Installing it reboots the Pi.':'You’re up to date.');
+ }catch(error){if(sequence===updateSequence)updateMessage(error.message||'Could not check for updates.')}
+ finally{if(sequence===updateSequence)renderUpdater()}
+}
+function openUpdater(){
+ if(!switchLive)return;
+ el('update-dialog').hidden=false;el('update-close').focus();checkForUpdates();
+}
+function closeUpdater(){
+ if(updateBusy)return;
+ ++updateSequence;updateIntent=null;el('update-dialog').hidden=true;
+ el('updater-link').focus();
+}
+function prepareUpdate(intent){
+ if(updateBusy||waitingForReboot||!updateState||updateState.dirty)return;
+ if(intent==='install'?!updateState.available:!updateState.rollback_available)return;
+ updateIntent=intent;
+ updateMessage(intent==='install'?'Install this update and reboot the Pi?':'Return to the previous build and reboot the Pi?');
+ renderUpdater();el('update-cancel').focus();
+}
+el('updater-link').onclick=openUpdater;
+el('update-close').onclick=closeUpdater;
+el('update-refresh').onclick=checkForUpdates;
+el('update-install').onclick=()=>prepareUpdate('install');
+el('update-rollback').onclick=()=>prepareUpdate('rollback');
+el('update-cancel').onclick=()=>{updateIntent=null;updateMessage('No changes made.');renderUpdater();el('update-close').focus()};
+el('update-apply').onclick=async()=>{
+ if(!switchLive||updateBusy||!updateIntent)return;
+ const intent=updateIntent;updateBusy=true;renderUpdater();updateMessage(intent==='install'?'Installing update…':'Rolling back…');
+ try{
+  const reply=await fetch('/api/update/'+intent,{method:'POST',cache:'no-store'});
+  const data=await reply.json();
+  if(!reply.ok||!data.ok)throw Error(data.error||'The updater could not complete the request.');
+  updateState=null;waitingForReboot=Boolean(data.reboot_scheduled);
+  updateMessage(waitingForReboot?'Done. The Pi will reboot shortly.':'No reboot was needed. Check again for the current version.');
+ }catch(error){updateState=null;updateMessage((error.message||'Update result unknown.')+' Check again before retrying.')}
+ finally{updateBusy=false;updateIntent=null;renderUpdater()}
+};
+document.addEventListener('keydown',event=>{
+ if(el('update-dialog').hidden)return;
+ if(event.key==='Escape'){event.preventDefault();closeUpdater();return}
+ if(event.key!=='Tab')return;
+ const visible=[...el('update-dialog').querySelectorAll('button')].filter(b=>!b.disabled&&b.getClientRects().length);
+ if(!visible.length){event.preventDefault();return}
+ const first=visible[0],last=visible[visible.length-1];
+ if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
+ else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
+});
 drawSwitches();show('rack');
+if(switchLive&&new URLSearchParams(location.search).get('update')==='1'){show('system');openUpdater()}
 event('Offline preview ready. No devices are connected.');
 </script></body></html>

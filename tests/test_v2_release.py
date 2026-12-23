@@ -47,7 +47,7 @@ def main(old_ref, new_ref):
         assert client.get("/").status_code == 200
         status = client.get("/api/update/status").json
         assert status["available"] and not status["dirty"], status
-        assert status["local_version"] == "2.0-preview.1" and status["remote_version"] == "2.0-preview.2", status
+        assert status["local_version"] == "2.0-preview.2" and status["remote_version"] == "2.0-preview.3", status
         reply = client.post("/api/update/install")
         assert reply.status_code == 200 and reply.json["changed"] and reply.json["after"] == new, reply.json
         assert reboot_calls == ["install"]
@@ -56,12 +56,14 @@ def main(old_ref, new_ref):
         after = load_app(pi)
         after._schedule_reboot = lambda: reboot_calls.append("rollback")
         client = after.app.test_client()
-        assert client.get("/api/health").json["version"] == "2.0-preview.2"
+        assert client.get("/api/health").json["version"] == "2.0-preview.3"
         home = client.get("/")
         assert home.status_code == 200 and b"Rack overview" in home.data
-        assert b'href="/legacy?update=1"' in home.data
-        assert b"Open updater" in home.data
-        assert b'id="updateControl"' in client.get("/legacy?update=1").data
+        assert b'id="update-dialog"' in home.data and b"Software updates" in home.data
+        legacy = client.get("/legacy?update=1")
+        assert legacy.status_code == 302 and legacy.headers["Location"] == "/?update=1"
+        assert client.get("/static/js/features.js").status_code == 404
+        assert not (pi / "templates" / "index.html").exists()
         assert client.get("/v2").data == home.data
         assert client.post("/v2").status_code == 405
         assert client.get("/api/update/status").json["rollback_available"]
@@ -72,7 +74,9 @@ def main(old_ref, new_ref):
         assert reboot_calls == ["install", "rollback"]
         assert (pi / ".env").read_bytes() == environment
         rolled_back = load_app(pi)
-        assert rolled_back.app.test_client().get("/api/health").json["version"] == "2.0-preview.1"
+        assert rolled_back.app.test_client().get("/api/health").json["version"] == "2.0-preview.2"
+        assert client.get("/").status_code == 200
+        assert (pi / "templates" / "index.html").is_file()
         assert any(row["message"] == "persisted event" for row in rolled_back.log.recent())
     print("PASS: update discovery, install, route and dashboard, rollback, .env and SQLite persistence.")
 

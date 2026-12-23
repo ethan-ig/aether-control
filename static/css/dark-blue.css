@@ -1,3 +1,0 @@
-/* Legacy theme entrypoint kept so older Aether Control templates keep working.
-   The live visual theme now lives in dark-purple.css. */
-@import url('/static/css/dark-purple.css?v=1.4-purple');
