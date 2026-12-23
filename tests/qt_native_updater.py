@@ -32,7 +32,11 @@ script = r"""(async()=>{
   paintAetherOutlet(switchReadAt+60000);
   assert(el('aether-outlet').textContent==='Not checked','stale outlet data is not shown');
   switchRows=[];switchReadAt=0;paintAetherOutlet();
+  const face=el('main-instrument').firstChild;
+  assert(document.querySelector('.mark .glass'),'police-box window emblem is shown');
   await new Promise(r=>setTimeout(r,500));
+  assert(face.querySelector('.rack-hand').getAttribute('transform')==='rotate(-52.80 110 88)','needle settles at the measured score');
+  paintHealth();assert(el('main-instrument').firstChild===face,'unchanged readings do not rebuild or restart the dial');
   el('health-open').click();assert(!el('health-details').hidden&&el('health-readings').textContent.includes('96.0% used'),'details name real reading');
   assert(document.documentElement.scrollHeight<=innerHeight,'details fit');
   assert(el('health-readings').querySelectorAll('.metric-dial .needle').length===7,'detail usage dials share the needle design');
