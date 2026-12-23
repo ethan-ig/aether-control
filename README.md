@@ -105,3 +105,40 @@ NWS_LON=YOUR_LONGITUDE
 ```
 
 Restart `aether-control.service` after changing `.env`.
+
+## Aether Control 2.0 preview
+Open `panels/Aether-Control-v2-Preview.html` in a browser, or run the app in a
+test checkout and visit `/` or `/v2`. The original dashboard is still at
+`/legacy`; v2 System → Open updater opens the same Update and Rollback panel. The standalone HTML is deliberately offline. The local `/v2` app can use the
+Govee adapter as described below; its rack and service controls remain simulated.
+
+The new layout is built for 800×480: rack overview, service controls, event
+history, and diagnostics. The simulated VM is observed running before the world
+is ready; a lost rack connection locks controls until a fresh snapshot returns.
+System displays an explicit label for the disabled updater preview.
+
+Next integration: wire real read-only status behind the v2 views, use the
+existing update flow rather than adding a second one, then test a fixed,
+disposable guest before enabling real service controls. No smart-plug power
+cuts are connected to the new interface.
+
+### Switches and navigation
+Use horizontal swipe, the left/right buttons, or arrow keys to move through
+Rack → Services → Switches → Activity → System. The standalone HTML simulates
+Govee outlets; it never makes device requests. Inside the local app (open
+`http://127.0.0.1:5000/v2` from the Pi browser), Switches uses the existing
+`GOVEE_API_KEY` in the Pi checkout's `.env`, loaded by the app or systemd.
+No copy or new key is needed. Credentials are never sent to the browser.
+
+Server Rack and Aether show status only to prevent cutting compute power.
+TV and Setup require a tap plus confirmation; only a fresh matching Govee
+reading counts as success. If confirmation is lost, refresh to check before
+sending another request. The app doesn't retry on its own.
+
+Run the Govee fixture test with `PYTHONPATH=. python tests/test_v2_switches.py`.
+It never uses a Govee key or a real outlet. This release only becomes active on the Pi after you choose **Install update**.
+
+On a Pi already running 1.5, use the existing **Update → Install update** tile.
+After the Pi reboots, the kiosk opens v2. To revert, use **System → Open
+updater → Rollback**. Existing settings and logs stay on disk. Rack and
+Minecraft views are still simulated; only Switches uses configured Govee hardware.

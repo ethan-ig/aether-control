@@ -6,18 +6,19 @@ import subprocess
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from urllib.parse import urlsplit
 
 import psutil
 import requests
 from dotenv import load_dotenv
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, send_from_directory
 
 from db import EventLog
 from govee import GoveeClient, GoveeError
 
 load_dotenv()
 
-APP_VERSION = "1.5"
+APP_VERSION = "2.0-preview.1"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 PREVIOUS_HEAD_FILE = os.path.join(DATA_DIR, "previous-update-head")
@@ -413,9 +414,111 @@ def _schedule_reboot():
     threading.Thread(target=_reboot_pi_after_update, daemon=True).start()
 
 
-@app.get("/")
+@app.get("/legacy")
 def index():
     return render_template("index.html", version=APP_VERSION)
+
+
+@app.get("/")
+@app.get("/v2")
+def preview_v2():
+    response = send_from_directory(
+        os.path.join(BASE_DIR, "panels"), "Aether-Control-v2-Preview.html"
+    )
+    response.headers.update({
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+    })
+    return response
+
+
+V2_SWITCH_KEYS = ("server-rack", "aether", "tv", "setup")
+_V2_SWITCH_LOCK = threading.Lock()
+
+
+def _v2_local_request():
+    if request.remote_addr not in {"127.0.0.1", "::1"}:
+        return False
+    try:
+        return urlsplit("//" + request.host).hostname in {"127.0.0.1", "::1", "localhost"}
+    except ValueError:
+        return False
+
+
+def _v2_switch_writable(key):
+    if key not in {"tv", "setup"}:
+        return False
+    name = DEVICE_NAMES[key].strip().casefold()
+    return bool(name) and sum(
+        named.strip().casefold() == name for named in DEVICE_NAMES.values()
+    ) == 1
+
+
+def _v2_power_state(state):
+    value = state.get("power")
+    return bool(value) if state.get("online") and (type(value) is int and value in (0, 1) or type(value) is bool) else None
+
+
+def _v2_switch_row(key, state):
+    return {"id": key, "name": DEVICE_NAMES[key], "on": _v2_power_state(state),
+            "controllable": _v2_switch_writable(key)}
+
+
+@app.get("/api/v2/switches")
+def v2_switches():
+    if not _v2_local_request():
+        return jsonify({"ok": False}), 403
+    if not govee:
+        return jsonify({"ok": False, "error": "Govee is not configured on this Pi."}), 503
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        states = dict(pool.map(lambda key: _read_one(key, DEVICE_NAMES[key]), V2_SWITCH_KEYS))
+    response = jsonify({"ok": True, "switches": [_v2_switch_row(key, states[key]) for key in V2_SWITCH_KEYS]})
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.post("/api/v2/switches/<key>")
+def v2_switch_control(key):
+    if not _v2_local_request() or request.headers.get("Origin") != request.host_url.rstrip("/"):
+        return jsonify({"ok": False}), 403
+    if not _v2_switch_writable(key):
+        return jsonify({"ok": False, "error": "This switch is read-only in v2."}), 403
+    if not govee:
+        return jsonify({"ok": False, "error": "Govee is not configured on this Pi."}), 503
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or set(body) != {"on", "previous"}:
+        return jsonify({"ok": False, "error": "Expected requested and previous power states."}), 400
+    desired, previous = body["on"], body["previous"]
+    if type(desired) is not bool or type(previous) is not bool or desired == previous:
+        return jsonify({"ok": False, "error": "Expected opposite boolean power states."}), 400
+
+    name = DEVICE_NAMES[key]
+    with _V2_SWITCH_LOCK:
+        try:
+            names = [item for item in govee.get_devices()
+                     if (item.get("deviceName") or "").strip().casefold() == name.strip().casefold()]
+            if len(names) != 1 or not any(
+                cap.get("instance") == "powerSwitch" and cap.get("type") == "devices.capabilities.on_off"
+                for cap in (names[0].get("capabilities") or [])
+            ):
+                return jsonify({"ok": False, "error": "Could not identify one power switch. No command sent."}), 409
+            before = _v2_power_state(govee.get_state(name))
+        except GoveeError:
+            return jsonify({"ok": False, "error": "Could not read the switch. No command sent."}), 502
+        if before is not previous:
+            return jsonify({"ok": False, "error": "Switch state changed or is unknown. Refresh first."}), 409
+        log.add("info", name, "Govee power change requested from v2")
+        try:
+            govee.set_power(name, desired)
+            state = govee.get_state(name)
+        except GoveeError:
+            log.add("warning", name, "Govee power change not confirmed")
+            return jsonify({"ok": False, "error": "Power change unconfirmed. Refresh to check; it was not retried."}), 502
+        confirmed = _v2_power_state(state) is desired
+        log.add("success" if confirmed else "warning", name,
+                "Govee power change confirmed" if confirmed else "Govee power change not confirmed")
+        return jsonify({"ok": True, "confirmed": confirmed, "switch": _v2_switch_row(key, state)})
 
 
 @app.get("/api/health")

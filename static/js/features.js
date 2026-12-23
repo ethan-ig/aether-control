@@ -255,6 +255,7 @@
   }
 
   updateControl?.addEventListener('click', openUpdater);
+  if (new URLSearchParams(location.search).get('update') === '1') openUpdater();
   updateClose?.addEventListener('click', closeUpdater);
   updatePanel?.addEventListener('click', e => { if (e.target === updatePanel) closeUpdater(); });
 

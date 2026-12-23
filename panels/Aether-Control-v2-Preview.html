@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; connect-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Aether Control v2</title>
+<style>
+:root{color-scheme:dark;--bg:#0e141b;--panel:#171f29;--line:#293749;--fg:#f0f5fc;--muted:#adbacc;--ice:#83c9ff;--good:#75dbbf;--warn:#ffcc8c;font:15px system-ui,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg)}h1,h2,h3,p{margin:0}button{font:inherit;color:inherit;cursor:pointer;background:#223143;border:1px solid #38506a;border-radius:10px;min-height:48px;min-width:48px;padding:6px 12px;font-weight:650}button:disabled{cursor:default;opacity:.48}button:focus-visible,.update-link:focus-visible{outline:2px solid var(--ice);outline-offset:2px}[hidden]{display:none!important}
+.shell{display:grid;grid-template-columns:147px minmax(0,1fr);min-height:100vh;max-width:1240px;margin:auto}
+aside{background:#121923;border-right:1px solid var(--line);padding:15px 10px;display:flex;flex-direction:column}.brand{padding:3px 7px 15px;display:flex;align-items:center}.mark{font-size:22px;font-weight:800;color:var(--ice);margin-right:8px}.brand-name{font-weight:750}.brand p{font-size:11px;color:var(--muted)}nav button{display:block;width:100%;text-align:left;border-color:transparent;background:transparent;margin-bottom:4px;color:var(--muted)}nav button[aria-current=page]{color:var(--ice);background:#1c2e41;border-color:#314e6b}.aside-note{margin:auto 7px 5px;color:var(--muted);font-size:12px}
+main{padding:15px 17px 10px;min-width:0}header,.top,.line,.action{display:flex;justify-content:space-between;align-items:center}header{margin-bottom:12px;min-height:54px}.kicker{color:var(--ice);font-size:10px;letter-spacing:.16em;font-weight:750;text-transform:uppercase}h1{margin-top:3px;font-size:30px;line-height:1.08}.badge,.status{border:1px solid var(--line);border-radius:20px;padding:5px 9px;font-size:11px;font-weight:750;white-space:nowrap}.badge{color:var(--warn);border-color:#594733}.status{color:var(--muted)}.status[data-tone=good]{color:var(--good);background:#14302e;border-color:#285047}.status[data-tone=warn]{color:var(--warn);background:#322921;border-color:#54402d}.subtle{color:var(--muted);font-size:13px;line-height:1.25}.columns{display:grid;grid-template-columns:1.08fr .92fr;column-gap:10px}.card{background:var(--panel);border:1px solid var(--line);padding:11px;border-radius:12px;min-width:0}.card+.card.stack{margin-top:8px}h2{font-size:17px}h3{font-size:14px}.line{min-height:44px;border-bottom:1px solid var(--line);padding:4px 0}.line:last-child{border-bottom:0}.line .subtle{margin-top:2px}.rack .line:first-of-type{margin-top:4px}.rack h2{margin-bottom:3px}
+.hero .subtle{margin:7px 0}.hero button{width:100%;margin-top:4px;background:#a3d6ff;color:#172635;border-color:#a3d6ff}.tape{margin-top:9px;padding:8px 11px;min-height:39px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}.tape strong{color:var(--fg);margin-right:5px}
+.page[hidden]{display:none}.services .line{padding:5px 7px;min-height:44px}.service-card{margin-bottom:7px;padding:9px 11px}.service-card .subtle{margin-top:3px}.service-card button{margin-left:7px}.buttons{display:flex;align-items:center}.buttons button+button{margin-left:6px}.grow{flex:1}.confirm{margin-top:8px;border-color:#795835}.confirm .subtle{margin:3px 0 6px}
+.events{list-style:none;margin:0;padding:0}.events li{display:flex;align-items:center;min-height:42px;padding:5px 0;border-bottom:1px solid var(--line)}.events li:last-child{border-bottom:0}.events time{color:var(--muted);margin-right:12px;min-width:65px}.events p{font-size:14px}.system .line{min-height:57px}.system .card{margin-bottom:8px}.system button,.update-link{margin-left:8px}.update-link{display:inline-flex;align-items:center;min-height:48px;padding:6px 12px;border:1px solid #38506a;border-radius:10px;background:#223143;color:inherit;text-decoration:none;font-weight:650;white-space:nowrap}.system .subtle{margin-top:3px}
+@media(max-width:650px){.shell{grid-template-columns:1fr}aside{padding:5px;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line)}.brand,.aside-note{display:none}nav{display:grid;grid-template-columns:repeat(4,1fr)}nav button{margin:0;text-align:center;padding:4px}main{padding:10px}.columns{grid-template-columns:1fr;row-gap:8px}}
+
+/* The original panel’s left/right flow, with a modern horizontal bar. */
+.shell{display:block}.shell aside{display:flex;flex-direction:row;align-items:center;padding:3px 12px;border-right:0;border-bottom:1px solid var(--line)}
+.brand{flex-shrink:0;padding:0 8px 0 2px}.brand p{white-space:nowrap}.aside-note{display:none}
+nav{display:flex;align-items:center;flex:1;min-width:0;overflow-x:auto;scrollbar-width:thin}
+nav button{flex:1 0 auto;width:auto;text-align:center;margin:0 2px;padding:4px 8px}
+main{padding:9px 17px 6px;touch-action:pan-y}header{min-height:47px;margin-bottom:7px}h1{font-size:28px}
+.rail-buttons{display:flex;margin-left:6px}.rail-buttons button{background:transparent;margin-left:3px;font-size:18px}
+.page.slide-next{animation:slide-in-next 155ms ease-out}.page.slide-prev{animation:slide-in-prev 155ms ease-out}
+@keyframes slide-in-next{from{transform:translateX(15px);opacity:.7}to{transform:none;opacity:1}}
+@keyframes slide-in-prev{from{transform:translateX(-15px);opacity:.7}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.page.slide-next,.page.slide-prev{animation:none}}
+.outlets .line{min-height:51px}.outlets .status{margin:0 9px}.outlets button{min-width:92px}
+.switch-heading .subtle{margin-top:3px}.switch-heading button{margin-left:8px}
+.switch-confirm,.services .confirm{position:fixed;top:0;right:0;bottom:0;left:0;background:#080c13c9;display:grid;place-items:center;z-index:5;padding:14px}
+.switch-confirm .card,.services .confirm .card{width:100%;max-width:580px;border-color:#795835}
+.switch-confirm .subtle{margin:5px 0 9px}
+.services .confirm{border:0;padding:14px;border-radius:0}
+@media(max-width:660px){.shell aside{padding:3px 5px}.brand{display:none}main{padding:8px}.rail-buttons{margin-left:2px}}
+</style></head>
+<body>
+<div class="shell">
+<aside><div class="brand"><span class="mark" aria-hidden="true">∿</span><div><span class="brand-name">Aether</span><p>Control v2</p></div></div>
+<nav aria-label="Panel views">
+<button type="button" data-page="rack" aria-current="page">Rack</button><button type="button" data-page="services">Services</button><button type="button" data-page="switches">Switches</button><button type="button" data-page="activity">Activity</button><button type="button" data-page="system">System</button>
+</nav><div class="rail-buttons" aria-label="Browse views"><button type="button" id="prev-view" aria-label="Previous view">‹</button><button type="button" id="next-view" aria-label="Next view">›</button></div></aside>
+<main>
+<header><div><p class="kicker" id="section-label">Operations / Rack</p><h1 id="title">Rack overview</h1></div><span class="badge" id="mode-badge">OFFLINE DEMO</span></header>
+<section id="rack" class="page">
+<div class="columns">
+ <div class="card rack"><h2>Devices</h2>
+  <div class="line"><div><h3>Overworld</h3><p class="subtle">Compute and storage</p></div><span id="host" class="status"></span></div>
+  <div class="line"><div><h3>Aether</h3><p class="subtle">Mac mini · iMessage bridge</p></div><span class="status" data-tone="good">Online*</span></div>
+  <div class="line"><div><h3>Raspberry Pi</h3><p class="subtle">Rack touchscreen</p></div><span class="status" data-tone="good">Online*</span></div>
+  <div class="line"><div><h3>ESP32 switchboard</h3><p class="subtle">USB control input</p></div><span id="usb" class="status"></span></div>
+ </div>
+ <div>
+ <div class="card hero"><p class="kicker">Featured service</p><div class="top"><h2>Minecraft</h2><span class="status" id="world-hero"></span></div><p class="subtle" id="world-detail"></p><button type="button" data-page="services">Open service controls</button></div>
+ <div class="card stack"><p class="kicker">Rack signals</p><div class="line"><h3>Controller link</h3><span class="status" id="rack-link"></span></div><p class="subtle">*Demo state, not a hardware reading.</p></div>
+ </div>
+</div></section>
+<section id="services" class="page services" hidden>
+<div class="card service-card"><div class="top"><div class="grow"><h2>Minecraft</h2><p class="subtle" id="mc"></p></div><div class="buttons"><button id="start">Start VM</button><button id="request-stop">Shut down</button></div></div>
+<div class="line"><h3>Join Aether</h3><span class="status" id="join"></span></div></div>
+<div class="card service-card"><div class="top"><div><h2>Jellyfin</h2><p class="subtle">Media server</p></div><span class="status">Not connected</span></div></div>
+<div class="card service-card"><div class="top"><div><h2>ROOK</h2><p class="subtle">Local assistant</p></div><span class="status">Not connected</span></div></div>
+<div id="confirm" class="confirm" role="dialog" aria-label="Confirm Minecraft shutdown" hidden><div class="card top"><div><h2>Shut down Minecraft?</h2><p class="subtle">This requests a graceful stop. It never cuts power.</p></div><div class="buttons"><button id="cancel-stop">Cancel</button><button id="stop">Confirm</button></div></div></div>
+</section>
+<section id="switches" class="page" hidden>
+<div class="card outlets">
+ <div class="top switch-heading"><div><h2>Govee switches</h2><p class="subtle" id="switch-hint">Loading…</p></div><button id="refresh-switches">Refresh</button></div>
+ <div id="switch-rows"></div>
+</div>
+<div id="switch-confirm" class="switch-confirm" role="dialog" aria-label="Confirm switch action" hidden>
+ <div class="card"><h2 id="switch-question"></h2><p class="subtle">This changes outlet power, not the device’s software.</p>
+ <div class="buttons"><button id="switch-cancel">Cancel</button><button id="switch-apply">Confirm</button></div></div>
+</div>
+</section>
+<section id="activity" class="page" hidden><div class="card"><h2>Recent events</h2><ol id="event-list" class="events"></ol></div></section>
+<section id="system" class="page system" hidden>
+<div class="card"><h2>Diagnostics</h2>
+<div class="line"><div><h3>Rack connection</h3><p class="subtle">Stale status locks service controls.</p></div><button id="link-control"></button></div>
+<div class="line"><div><h3>USB switchboard</h3><p class="subtle">Simulate a missing switchboard.</p></div><button id="usb-control"></button></div>
+<div class="line"><div><h3>Join Aether</h3><p class="subtle">Test tunnel loss without stopping the world.</p></div><button id="tunnel"></button></div></div>
+<div class="card"><div class="top"><div><h2>Software update</h2><p class="subtle" id="update-hint">This demo can’t install updates. The Pi keeps its existing updater.</p></div><a class="update-link" id="updater-link" href="/legacy?update=1" hidden>Open updater</a></div></div></section>
+<footer class="tape" aria-live="polite"><strong>Latest</strong><span id="latest"></span></footer>
+</main>
+</div>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const titles={rack:'Rack overview',services:'Services',switches:'Smart switches',activity:'Activity',system:'System'};
+const state={link:'fresh', usb:true, vm:'Off', world:'Offline', join:false, confirming:false, events:[], check:0};
+const pages=Object.keys(titles);let currentPage='rack';
+function step(direction){const next=pages[pages.indexOf(currentPage)+direction];if(next)show(next)}
+function show(page){
+ if(!pages.includes(page))return;
+ const direction=pages.indexOf(page)-pages.indexOf(currentPage);
+ currentPage=page;
+ el('mode-badge').textContent=page==='switches'&&switchLive?'LIVE SWITCHES':'OFFLINE DEMO';
+ if(page!=='switches')closeSwitchDialog(false);
+ if(page!=='services')state.confirming=false;
+ for(const key of Object.keys(titles))el(key).hidden=key!==page;
+ for(const tab of document.querySelectorAll('nav button')){if(tab.dataset.page===page)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current')}
+ el('title').textContent=titles[page];el('section-label').textContent='Operations / '+page;
+ el('prev-view').disabled=page===pages[0];el('next-view').disabled=page===pages[pages.length-1];
+ const target=el(page);
+ target.classList.remove('slide-next','slide-prev');
+ if(direction){void target.offsetWidth;target.classList.add(direction>0?'slide-next':'slide-prev')}
+ render();
+ if(page==='switches'&&switchLive&&(!switchReadAt||Date.now()-switchReadAt>12000))refreshSwitches();
+}
+function event(message){
+ state.events.unshift({message,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false})});
+ state.events.length=Math.min(state.events.length,6);render();
+}
+function status(id,label,tone){const node=el(id);node.textContent=label;node.dataset.tone=tone||'idle'}
+function render(){
+ const fresh=state.link==='fresh', ready=state.world==='Ready';
+ status('host',fresh?'Online*':state.link==='checking'?'Checking':'Unknown',fresh?'good':'warn');
+ status('rack-link',fresh?'Fresh':state.link==='checking'?'Checking':'Disconnected',fresh?'good':'warn');
+ status('usb',state.usb?'Connected*':'Disconnected',state.usb?'good':'warn');
+ status('world-hero',fresh?state.world:'Unknown',fresh&&ready?'good':!fresh?'warn':'idle');
+ el('world-detail').textContent=fresh?'VM '+state.vm.toLowerCase()+' · '+(state.join?'Join link ready':ready?'Join link unavailable':'Join link pending'):'No fresh status. Service controls locked.';
+ el('mc').textContent=fresh?'VM: '+state.vm+' · World: '+state.world:'Status unknown · waiting for rack';
+ status('join',!fresh?'Unknown':state.join?'Ready*':ready?'Tunnel unavailable':'Waiting for world',fresh&&state.join?'good':ready||!fresh?'warn':'idle');
+ el('start').disabled=!fresh||state.vm!=='Off';
+ el('request-stop').disabled=!fresh||state.vm!=='Running';
+ el('confirm').hidden=!(state.confirming&&fresh&&state.vm==='Running');
+ el('link-control').textContent=state.link==='disconnected'?'Restore link':'Drop link';
+ el('usb-control').textContent=state.usb?'Unplug USB':'Reconnect USB';
+ el('tunnel').textContent=state.join?'Drop tunnel':'Restore tunnel';
+ el('tunnel').disabled=!fresh||!ready;
+ el('latest').textContent=state.events.length?state.events[0].message:'';
+ const list=el('event-list');list.textContent='';
+ for(const item of state.events){
+   const li=document.createElement('li'), time=document.createElement('time'), p=document.createElement('p');
+   time.textContent=item.time;p.textContent=item.message;li.append(time,p);list.appendChild(li);
+ }
+}
+for(const tab of document.querySelectorAll('[data-page]'))tab.onclick=()=>show(tab.dataset.page);
+let guestRun=0;
+el('start').onclick=()=>{
+ if(el('start').disabled)return;
+ const run=++guestRun;
+ state.vm='Starting';event('Start requested for Minecraft.');
+ setTimeout(()=>{if(run!==guestRun)return;state.vm='Running';state.world='Loading';event('VM is running. Minecraft is still loading.');},650);
+ setTimeout(()=>{if(run!==guestRun)return;state.world='Ready';event('Minecraft is ready. Waiting for Join Aether.');},1800);
+ setTimeout(()=>{if(run!==guestRun)return;state.join=true;event('Join Aether is reachable in the demo.');},2750);
+};
+el('request-stop').onclick=()=>{el('services').classList.remove('slide-next','slide-prev');state.confirming=true;render();el('cancel-stop').focus()};
+el('cancel-stop').onclick=()=>{state.confirming=false;render();el('request-stop').focus()};
+el('stop').onclick=()=>{
+ if(el('confirm').hidden)return;
+ ++guestRun;state.confirming=false;state.vm='Stopping';state.world='Offline';state.join=false;event('Graceful shutdown requested.');
+ setTimeout(()=>{state.vm='Off';event('VM observed off.');},850);
+};
+el('link-control').onclick=()=>{
+ const check=++state.check;state.confirming=false;
+ if(state.link!=='disconnected'){state.link='disconnected';event('Rack link lost. Controls locked.');return}
+ state.link='checking';event('Rack link restored. Checking for a fresh snapshot.');
+ setTimeout(()=>{if(check!==state.check)return;state.link='fresh';event('Fresh rack snapshot confirmed.');},720);
+};
+el('usb-control').onclick=()=>{state.usb=!state.usb;event(state.usb?'USB switchboard reconnected in the demo.':'USB switchboard disconnected. No command sent.')};
+el('tunnel').onclick=()=>{if(el('tunnel').disabled)return;state.join=!state.join;event(state.join?'Join Aether is reachable in the demo.':'Join tunnel lost. Minecraft stays online.')};
+const switchLive=['/','/v2'].includes(location.pathname) && ['127.0.0.1','localhost','[::1]'].includes(location.hostname);
+if(switchLive){
+ el('updater-link').hidden=false;
+ el('update-hint').textContent='Check for updates or roll back using the existing updater.';
+}
+const demoRows=[
+ {id:'server-rack',name:'Server Rack',on:true,controllable:false},
+ {id:'aether',name:'Aether',on:true,controllable:false},
+ {id:'tv',name:'TV',on:false,controllable:true},
+ {id:'setup',name:'Setup',on:true,controllable:true},
+];
+let switchRows=switchLive?[]:demoRows.map(row=>({...row}));
+let switchBusy=false,switchReadAt=0,switchIntent=null,switchFocus=null;
+let switchNotice=switchLive?'Waiting for the first Govee reading.':'Simulated outlets. Nothing is connected.';
+function drawSwitches(){
+ el('switch-hint').textContent=switchNotice;
+ el('refresh-switches').disabled=switchBusy;
+ const list=el('switch-rows');list.textContent='';
+ for(const row of switchRows){
+  const line=document.createElement('div');line.className='line';
+  const name=document.createElement('h3');name.className='grow';name.textContent=row.name;
+  const signal=document.createElement('span');signal.className='status';
+  signal.textContent=row.on===null?'Unknown':row.on?'On':'Off';if(row.on===true)signal.dataset.tone='good';
+  const action=document.createElement(row.controllable?'button':'span');action.id='toggle-'+row.id;
+  if(row.controllable){
+    action.type='button';action.textContent=row.on===null?'Unavailable':row.on?'Turn off':'Turn on';
+    action.disabled=switchBusy||row.on===null;
+    action.setAttribute('aria-label',action.textContent+' '+row.name);
+    action.onclick=()=>{el('switches').classList.remove('slide-next','slide-prev');switchIntent={...row};switchFocus=action.id;
+      el('switch-question').textContent=(switchLive?'Turn ':'Simulate turning ')+(row.on?'off':'on')+' '+row.name+'?';
+      el('switch-confirm').hidden=false;el('switch-cancel').focus()};
+  } else {action.className='status';action.textContent='Read-only'}
+  line.append(name,signal,action);list.appendChild(line);
+ }
+}
+function closeSwitchDialog(restore=true){
+ el('switch-confirm').hidden=true;switchIntent=null;
+ if(restore&&switchFocus&&el(switchFocus))el(switchFocus).focus();
+ switchFocus=null;
+}
+async function refreshSwitches(){
+ if(switchBusy)return;
+ if(!switchLive){switchNotice='Simulated outlets. Nothing is connected.';drawSwitches();return}
+ switchBusy=true;switchNotice='Reading Govee…';drawSwitches();
+ try{
+  const reply=await fetch('/api/v2/switches',{cache:'no-store'});
+  const body=await reply.json();if(!reply.ok||!body.ok)throw Error(body.error||'Switch status unavailable.');
+  switchRows=body.switches;switchReadAt=Date.now();switchNotice='State reported by Govee.';
+ }catch(error){switchRows=switchRows.map(row=>({...row,on:null}));switchNotice=error.message||'Switch status unavailable.'}
+ finally{switchBusy=false;drawSwitches()}
+}
+el('refresh-switches').onclick=refreshSwitches;
+el('switch-cancel').onclick=()=>closeSwitchDialog();
+el('switch-apply').onclick=async()=>{
+ if(!switchIntent||switchBusy)return;
+ const action=switchIntent;closeSwitchDialog(false);
+ const on=!action.on;
+ if(!switchLive){
+   switchRows=switchRows.map(row=>row.id===action.id?{...row,on}:row);
+   switchNotice='Demo: '+action.name+' observed '+(on?'on.':'off.');drawSwitches();event(switchNotice);return;
+ }
+ switchBusy=true;switchNotice='Waiting for Govee…';drawSwitches();
+ try{
+  const reply=await fetch('/api/v2/switches/'+encodeURIComponent(action.id),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({previous:action.on,on})});
+  const body=await reply.json();if(!reply.ok||!body.ok)throw Error(body.error||'Switch state unconfirmed. Refresh to check.');
+  switchRows=switchRows.map(row=>row.id===action.id?{...body.switch,on:body.confirmed?body.switch.on:null}:row);
+  switchNotice=body.confirmed?action.name+' confirmed '+(on?'on.':'off.'):'Switch state unconfirmed. Refresh to check.';
+ }catch(error){switchRows=switchRows.map(row=>row.id===action.id?{...row,on:null}:row);switchNotice=error.message||'Switch state unconfirmed. Refresh to check.'}
+ finally{switchBusy=false;drawSwitches();event(switchNotice)}
+};
+el('prev-view').onclick=()=>step(-1);el('next-view').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{
+ if(!el('switch-confirm').hidden||!el('confirm').hidden)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
+});
+let swipe=null;
+const touchArea=document.querySelector('main');
+touchArea.addEventListener('touchstart',e=>{
+ if(e.touches.length!==1||e.target.closest('button,[role=dialog]')){swipe=null;return}
+ swipe={x:e.touches[0].clientX,y:e.touches[0].clientY};
+},{passive:true});
+touchArea.addEventListener('touchcancel',()=>{swipe=null});
+touchArea.addEventListener('touchend',e=>{
+ if(!swipe||e.changedTouches.length!==1){swipe=null;return}
+ const dx=e.changedTouches[0].clientX-swipe.x,dy=e.changedTouches[0].clientY-swipe.y;swipe=null;
+ if(Math.abs(dx)>=50&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1);
+},{passive:true});
+drawSwitches();show('rack');
+event('Offline preview ready. No devices are connected.');
+</script></body></html>
