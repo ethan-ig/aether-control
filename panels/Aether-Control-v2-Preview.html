@@ -12,7 +12,7 @@ aside{background:#121923;border-right:1px solid var(--line);padding:15px 10px;di
 main{padding:15px 17px 10px;min-width:0}header,.top,.line,.action{display:flex;justify-content:space-between;align-items:center}header{margin-bottom:12px;min-height:54px}.kicker{color:var(--ice);font-size:10px;letter-spacing:.16em;font-weight:750;text-transform:uppercase}h1{margin-top:3px;font-size:30px;line-height:1.08}.badge,.status{border:1px solid var(--line);border-radius:20px;padding:5px 9px;font-size:11px;font-weight:750;white-space:nowrap}.badge{color:var(--warn);border-color:#594733}.status{color:var(--muted)}.status[data-tone=good]{color:var(--good);background:#14302e;border-color:#285047}.status[data-tone=warn]{color:var(--warn);background:#322921;border-color:#54402d}.subtle{color:var(--muted);font-size:13px;line-height:1.25}.columns{display:grid;grid-template-columns:1.08fr .92fr;column-gap:10px}.card{background:var(--panel);border:1px solid var(--line);padding:11px;border-radius:12px;min-width:0}.card+.card.stack{margin-top:8px}h2{font-size:17px}h3{font-size:14px}.line{min-height:44px;border-bottom:1px solid var(--line);padding:4px 0}.line:last-child{border-bottom:0}.line .subtle{margin-top:2px}.rack .line:first-of-type{margin-top:4px}.rack h2{margin-bottom:3px}
 .hero .subtle{margin:7px 0}.hero button{width:100%;margin-top:4px;background:#a3d6ff;color:#172635;border-color:#a3d6ff}.tape{margin-top:9px;padding:8px 11px;min-height:39px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}.tape strong{color:var(--fg);margin-right:5px}
 .page[hidden]{display:none}.services .line{padding:5px 7px;min-height:44px}.service-card{margin-bottom:7px;padding:9px 11px}.service-card .subtle{margin-top:3px}.service-card button{margin-left:7px}.buttons{display:flex;align-items:center}.buttons button+button{margin-left:6px}.grow{flex:1}.confirm{margin-top:8px;border-color:#795835}.confirm .subtle{margin:3px 0 6px}
-.events{list-style:none;margin:0;padding:0}.events li{display:flex;align-items:center;min-height:42px;padding:5px 0;border-bottom:1px solid var(--line)}.events li:last-child{border-bottom:0}.events time{color:var(--muted);margin-right:12px;min-width:65px}.events p{font-size:14px}.system .line{min-height:57px}.system .card{margin-bottom:8px}.system button,.update-link{margin-left:8px}.update-link{display:inline-flex;align-items:center;min-height:48px;padding:6px 12px;border:1px solid #38506a;border-radius:10px;background:#223143;color:inherit;text-decoration:none;font-weight:650;white-space:nowrap}.system .subtle{margin-top:3px}
+.events{list-style:none;margin:0;padding:0}.events li{display:flex;align-items:center;min-height:42px;padding:5px 0;border-bottom:1px solid var(--line)}.events li:last-child{border-bottom:0}.events time{color:var(--muted);margin-right:12px;min-width:65px}.events p{font-size:14px}.system .line{min-height:51px;padding:1px 0}.system .card{margin-bottom:6px;padding:8px 11px}.system button,.update-link{margin-left:8px}.update-link{display:inline-flex;align-items:center;min-height:48px;padding:6px 12px;border:1px solid #38506a;border-radius:10px;background:#223143;color:inherit;text-decoration:none;font-weight:650;white-space:nowrap}.system .subtle{margin-top:3px}
 @media(max-width:650px){.shell{grid-template-columns:1fr}aside{padding:5px;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line)}.brand,.aside-note{display:none}nav{display:grid;grid-template-columns:repeat(4,1fr)}nav button{margin:0;text-align:center;padding:4px}main{padding:10px}.columns{grid-template-columns:1fr;row-gap:8px}}
 
 /* The original panel’s left/right flow, with a modern horizontal bar. */
@@ -20,7 +20,9 @@ main{padding:15px 17px 10px;min-width:0}header,.top,.line,.action{display:flex;j
 .brand{flex-shrink:0;padding:0 8px 0 2px}.brand p{white-space:nowrap}.aside-note{display:none}
 nav{display:flex;align-items:center;flex:1;min-width:0;overflow-x:auto;scrollbar-width:thin}
 nav button{flex:1 0 auto;width:auto;text-align:center;margin:0 2px;padding:4px 8px}
-main{padding:9px 17px 6px;touch-action:pan-y}header{min-height:47px;margin-bottom:7px}h1{font-size:28px}
+.shell{touch-action:pan-y;user-select:none}
+body.panel-flipped .shell{transform:rotate(180deg)}
+main{padding:9px 17px 6px}header{min-height:47px;margin-bottom:7px}h1{font-size:28px}
 .rail-buttons{display:flex;margin-left:6px}.rail-buttons button{background:transparent;margin-left:3px;font-size:18px}
 .page.slide-next{animation:slide-in-next 155ms ease-out}.page.slide-prev{animation:slide-in-prev 155ms ease-out}
 @keyframes slide-in-next{from{transform:translateX(15px);opacity:.7}to{transform:none;opacity:1}}
@@ -78,7 +80,10 @@ main{padding:9px 17px 6px;touch-action:pan-y}header{min-height:47px;margin-botto
 <div class="line"><div><h3>Rack connection</h3><p class="subtle">Stale status locks service controls.</p></div><button id="link-control"></button></div>
 <div class="line"><div><h3>USB switchboard</h3><p class="subtle">Simulate a missing switchboard.</p></div><button id="usb-control"></button></div>
 <div class="line"><div><h3>Join Aether</h3><p class="subtle">Test tunnel loss without stopping the world.</p></div><button id="tunnel"></button></div></div>
-<div class="card"><div class="top"><div><h2>Software update</h2><p class="subtle" id="update-hint">This demo can’t install updates. The Pi keeps its existing updater.</p></div><a class="update-link" id="updater-link" href="/legacy?update=1" hidden>Open updater</a></div></div></section>
+<div class="card"><div class="top"><div><h2>Panel settings</h2><p class="subtle" id="update-hint">Rotation affects this panel only.</p></div><div class="buttons">
+<button id="flip-display" type="button">Rotate 180°</button><a class="update-link" id="updater-link" href="/legacy?update=1" hidden>Open updater</a>
+</div></div></div>
+</section>
 <footer class="tape" aria-live="polite"><strong>Latest</strong><span id="latest"></span></footer>
 </main>
 </div>
@@ -162,7 +167,7 @@ el('tunnel').onclick=()=>{if(el('tunnel').disabled)return;state.join=!state.join
 const switchLive=['/','/v2'].includes(location.pathname) && ['127.0.0.1','localhost','[::1]'].includes(location.hostname);
 if(switchLive){
  el('updater-link').hidden=false;
- el('update-hint').textContent='Check for updates or roll back using the existing updater.';
+ el('update-hint').textContent='Rotation affects this panel only.';
 }
 const demoRows=[
  {id:'server-rack',name:'Server Rack',on:true,controllable:false},
@@ -234,18 +239,42 @@ document.addEventListener('keydown',e=>{
  if(!el('switch-confirm').hidden||!el('confirm').hidden)return;
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
 });
-let swipe=null;
-const touchArea=document.querySelector('main');
-touchArea.addEventListener('touchstart',e=>{
- if(e.touches.length!==1||e.target.closest('button,[role=dialog]')){swipe=null;return}
- swipe={x:e.touches[0].clientX,y:e.touches[0].clientY};
-},{passive:true});
-touchArea.addEventListener('touchcancel',()=>{swipe=null});
-touchArea.addEventListener('touchend',e=>{
- if(!swipe||e.changedTouches.length!==1){swipe=null;return}
- const dx=e.changedTouches[0].clientX-swipe.x,dy=e.changedTouches[0].clientY-swipe.y;swipe=null;
- if(Math.abs(dx)>=50&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1);
-},{passive:true});
+const rotationKey='aether-panel-flipped-v1';
+let flipped=false;
+try{flipped=localStorage.getItem(rotationKey)==='1'}catch(_){}
+function applyFlip(){
+ document.body.classList.toggle('panel-flipped',flipped);
+ el('flip-display').textContent=flipped?'Reset rotation':'Rotate 180°';
+ el('flip-display').setAttribute('aria-pressed',String(flipped));
+}
+el('flip-display').onclick=()=>{
+ flipped=!flipped;applyFlip();
+ try{localStorage.setItem(rotationKey,flipped?'1':'0')}catch(_){}
+};
+applyFlip();
+
+let swipe=null, blockClickUntil=0;
+const gestureSurface=document.querySelector('.shell');
+const modalOpen=()=>!el('switch-confirm').hidden||!el('confirm').hidden;
+gestureSurface.addEventListener('pointerdown',e=>{
+ blockClickUntil=0;
+ if(!e.isPrimary||e.button!==0||modalOpen()){swipe=null;return}
+ swipe={id:e.pointerId,x:e.clientX,y:e.clientY};
+},true);
+window.addEventListener('pointercancel',e=>{if(swipe&&e.pointerId===swipe.id)swipe=null},true);
+window.addEventListener('blur',()=>{swipe=null});
+window.addEventListener('pointerup',e=>{
+ if(!swipe||e.pointerId!==swipe.id)return;
+ const dx=(e.clientX-swipe.x)*(flipped?-1:1),dy=e.clientY-swipe.y;
+ swipe=null;
+ if(modalOpen())return;
+ // Prevent the compatibility click from activating a power button after a drag.
+ if(Math.max(Math.abs(dx),Math.abs(dy))>=12)blockClickUntil=Date.now()+550;
+ if(Math.abs(dx)>=42&&Math.abs(dx)>Math.abs(dy)*1.3)step(dx<0?1:-1);
+},true);
+gestureSurface.addEventListener('click',e=>{
+ if(e.detail>0&&Date.now()<blockClickUntil){e.preventDefault();e.stopImmediatePropagation()}
+},true);
 drawSwitches();show('rack');
 event('Offline preview ready. No devices are connected.');
 </script></body></html>

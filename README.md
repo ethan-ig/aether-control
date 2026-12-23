@@ -142,3 +142,11 @@ On a Pi already running 1.5, use the existing **Update → Install update** tile
 After the Pi reboots, the kiosk opens v2. To revert, use **System → Open
 updater → Rollback**. Existing settings and logs stay on disk. Rack and
 Minecraft views are still simulated; only Switches uses configured Govee hardware.
+
+### 2.0-preview.2: touchscreen navigation
+The panel uses the same pointer event family as the original app, so left/right
+swipe also works when the Pi browser presents a touchscreen as mouse-like
+input. A drag must not activate the button it began on. The arrows remain an
+alternative. **System → Rotate 180°** flips only this panel and remembers the
+choice in the kiosk browser; swipes follow the displayed direction. Use the
+Pi's desktop display settings if the whole desktop is inverted.

@@ -44,10 +44,10 @@ def main(old_ref, new_ref):
         before._schedule_reboot = lambda: reboot_calls.append("install")
         before.log.add("info", "SmokeTest", "persisted event")
         client = before.app.test_client()
-        assert client.get("/v2").status_code == 404
+        assert client.get("/").status_code == 200
         status = client.get("/api/update/status").json
         assert status["available"] and not status["dirty"], status
-        assert status["local_version"] == "1.5" and status["remote_version"] == "2.0-preview.1", status
+        assert status["local_version"] == "2.0-preview.1" and status["remote_version"] == "2.0-preview.2", status
         reply = client.post("/api/update/install")
         assert reply.status_code == 200 and reply.json["changed"] and reply.json["after"] == new, reply.json
         assert reboot_calls == ["install"]
@@ -56,7 +56,7 @@ def main(old_ref, new_ref):
         after = load_app(pi)
         after._schedule_reboot = lambda: reboot_calls.append("rollback")
         client = after.app.test_client()
-        assert client.get("/api/health").json["version"] == "2.0-preview.1"
+        assert client.get("/api/health").json["version"] == "2.0-preview.2"
         home = client.get("/")
         assert home.status_code == 200 and b"Rack overview" in home.data
         assert b'href="/legacy?update=1"' in home.data
@@ -72,7 +72,7 @@ def main(old_ref, new_ref):
         assert reboot_calls == ["install", "rollback"]
         assert (pi / ".env").read_bytes() == environment
         rolled_back = load_app(pi)
-        assert rolled_back.app.test_client().get("/v2").status_code == 404
+        assert rolled_back.app.test_client().get("/api/health").json["version"] == "2.0-preview.1"
         assert any(row["message"] == "persisted event" for row in rolled_back.log.recent())
     print("PASS: update discovery, install, route and dashboard, rollback, .env and SQLite persistence.")
 

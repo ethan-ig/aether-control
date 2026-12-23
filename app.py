@@ -18,7 +18,7 @@ from govee import GoveeClient, GoveeError
 
 load_dotenv()
 
-APP_VERSION = "2.0-preview.1"
+APP_VERSION = "2.0-preview.2"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 PREVIOUS_HEAD_FILE = os.path.join(DATA_DIR, "previous-update-head")
