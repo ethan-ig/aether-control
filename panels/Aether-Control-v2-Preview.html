@@ -42,11 +42,38 @@ main{padding:9px 17px 6px}header{min-height:47px;margin-bottom:7px}h1{font-size:
 #update-changes li{padding:4px 0}
 #update-install,#update-apply{background:#c999ff;color:#211031;border-color:#c999ff}
 
-.health-console{min-height:300px;display:grid;justify-items:center;align-content:center;text-align:center;padding:10px 12px 10px;background:radial-gradient(ellipse at 50% 27%,#3c205e 0,transparent 61%),var(--panel);border-color:#543776;gap:7px}
-.health-console h2{font-size:18px;letter-spacing:.03em}.gauge{position:relative;width:min(96%,840px);height:160px;color:var(--ice)}.gauge svg{width:100%;height:100%;display:block;overflow:visible}.gauge path{fill:none;stroke-width:12;stroke-linecap:round;vector-effect:non-scaling-stroke}.gauge-track{stroke:#593d73}.gauge-fill{stroke:currentColor;transition:stroke-dasharray .35s ease}
-.gauge[data-tone=healthy]{color:#a4f1d3}.gauge[data-tone=warning]{color:#ffd195}.gauge[data-tone=critical]{color:#ffa9bd}.gauge[data-tone=unknown]{color:#cfb5e8}
-.gauge-label{position:absolute;top:69px;left:0;right:0;display:grid;justify-items:center}.gauge-label strong{font-size:53px;line-height:1;font-variant-numeric:tabular-nums}.gauge-label span{font-size:13px;font-weight:700;margin-top:5px}.health-console button{background:#c999ff;color:#211031;border-color:#c999ff;padding-inline:20px}.health-console .subtle{max-width:580px}
-.health-details{min-height:308px}.health-details .top{gap:12px}.health-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px;max-height:242px;overflow:auto}.health-grid h3{color:var(--ice);margin-bottom:2px}.health-grid dl{margin:0}.health-grid dt{min-width:0;overflow-wrap:anywhere}.health-grid dd{margin-left:8px;text-align:right;font-variant-numeric:tabular-nums}.health-grid .line{min-height:34px}.metric-warning{color:#ffd195}.metric-critical{color:#ffa9bd}.health-grid .line:last-child{border-bottom:1px solid var(--line)}
+/* One instrument language: a calibrated tick scale, a fine pointer, and text status. */
+.health-console{min-height:300px;padding:10px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(222px,1.18fr) minmax(0,1fr);gap:17px;align-items:center;background:radial-gradient(ellipse at 50% 38%,#352050,transparent 66%),var(--panel);border-color:#543776}
+.health-center{min-width:0;display:grid;justify-items:center;text-align:center}
+.health-center h2{font-size:18px;letter-spacing:.03em;margin-top:2px}
+.gauge{position:relative;width:min(100%,228px);height:171px;color:#f1e7fc}
+#main-instrument{height:100%}
+.instrument{display:block;width:100%;height:100%;overflow:visible}
+.instrument .ticks{stroke:#b6a0cc;opacity:.67;fill:none;stroke-width:.85}
+.instrument .major{stroke:#dfcef1;fill:none;stroke-width:1.2}
+.instrument .needle{stroke:#fff7ff;stroke-width:1.8;stroke-linecap:round}
+.instrument .tip{fill:#fff7ff}
+.instrument .scale{fill:#ccb8e0;font-size:7.5px;text-anchor:middle;dominant-baseline:central}
+.gauge-label{position:absolute;top:61px;left:0;right:0;display:grid;justify-items:center}
+.gauge-label strong{font-size:54px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.045em}
+.gauge-label span{font-size:12px;font-weight:700;margin-top:5px}
+.health-console button{background:#ddc7f7;color:#211031;border-color:#ddc7f7;padding-inline:16px}
+.health-center .subtle{min-height:26px;font-size:12px;margin:0 0 5px;overflow-wrap:anywhere}
+.readout{align-self:stretch;min-width:0;display:grid;align-content:center;gap:8px}
+.readout h3{font-size:15px}
+.readout .readout-state{font-size:12px;min-height:17px;color:var(--muted);margin-top:3px}
+.readout dl{margin:0;padding:2px 10px;border-radius:10px;border:1px solid var(--line);background:#170e25a8}
+.readout dt{color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.readout dd{margin:0 0 0 6px;text-align:right;font-variant-numeric:tabular-nums;font-weight:680}
+.readout .line{min-height:33px;font-size:13px}
+.readout .metric-issue{color:#fff4ff;font-weight:800}
+.health-details{min-height:308px}.health-details .top{gap:12px}
+.health-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px;max-height:242px;overflow:auto}
+.health-grid h3{color:var(--ice);margin-bottom:2px}.health-grid dl{margin:0}.health-grid dt{min-width:0;overflow-wrap:anywhere}
+.health-grid dd{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin:0 0 0 6px;text-align:right;font-variant-numeric:tabular-nums}
+.health-grid .line{min-height:37px}.metric-issue{font-weight:750;color:#fff4ff}.health-grid .line:last-child{border-bottom:1px solid var(--line)}
+.metric-dial{width:42px;height:30px;flex:none}.metric-dial .instrument .needle{stroke-width:3.5}.metric-dial .instrument .ticks,.metric-dial .instrument .major{stroke-width:2.6}
+@media(max-width:670px){.health-console{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.health-center{grid-column:1/-1;grid-row:1}.readout{align-content:start}}
 #audio-dialog .card{max-width:520px;border-color:var(--line)}#audio-dialog .subtle{margin:9px 0}#bell-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.audio-actions{display:flex;flex-wrap:wrap;gap:6px}
 @media(max-width:520px){.health-grid{grid-template-columns:1fr}}
 </style></head>
@@ -60,13 +87,17 @@ main{padding:9px 17px 6px}header{min-height:47px;margin-bottom:7px}h1{font-size:
 <header><div><p class="kicker" id="section-label">Operations / Rack</p><h1 id="title">Rack overview</h1></div><span class="badge" id="mode-badge">OFFLINE DEMO</span></header>
 <section id="rack" class="page">
 <div class="card health-console" id="health-home">
- <p class="kicker">Overworld operations</p><h2>Overall rack health</h2>
- <div class="gauge" id="health-gauge" data-tone="unknown" role="img" aria-label="Rack health unknown">
-  <svg viewBox="0 0 640 160" preserveAspectRatio="none" aria-hidden="true"><path class="gauge-track" d="M20 145 C20 72 150 22 320 22 S620 72 620 145"/><path class="gauge-fill" id="gauge-arc" pathLength="100" stroke-dasharray="0 100" visibility="hidden" d="M20 145 C20 72 150 22 320 22 S620 72 620 145"/></svg>
-  <div class="gauge-label"><strong id="health-score">—</strong><span id="health-state">Checking</span></div>
+ <section class="readout" id="health-overworld" aria-label="Overworld quick readings"></section>
+ <div class="health-center">
+  <p class="kicker">Overworld operations</p><h2>Overall rack health</h2>
+  <div class="gauge" id="health-gauge" role="img" aria-label="Rack health unknown">
+   <div id="main-instrument"></div>
+   <div class="gauge-label"><strong id="health-score">—</strong><span id="health-state">Checking</span></div>
+  </div>
+  <p class="subtle" id="health-summary" role="status">Waiting for rack readings.</p>
+  <button id="health-open">View health details</button>
  </div>
- <p class="subtle" id="health-summary" role="status">Waiting for rack readings.</p>
- <button id="health-open">View health details</button>
+ <section class="readout" id="health-pi" aria-label="Raspberry Pi quick readings"></section>
 </div>
 <div class="card health-details" id="health-details" hidden>
  <div class="top"><div><p class="kicker">Rack diagnostics</p><h2>Server &amp; resource status</h2></div><button id="health-back">Back to gauge</button></div>
@@ -509,6 +540,58 @@ window.addEventListener('unhandledrejection',()=>setFault('panel-promise',true))
 
 const severity={healthy:0,unknown:1,warning:2,critical:3};
 const validPercent=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=100;
+const svgNS='http://www.w3.org/2000/svg';
+function svgNode(name,attrs,parent){
+ const node=document.createElementNS(svgNS,name);
+ for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
+ parent.append(node);return node;
+}
+function instrument(value, large=false){
+ const svg=document.createElementNS(svgNS,'svg');
+ svg.setAttribute('class','instrument');svg.setAttribute('viewBox','0 0 220 165');svg.setAttribute('aria-hidden','true');
+ const point=(percent,radius)=>{
+  const angle=(percent*2.64-132)*Math.PI/180;
+  return [110+radius*Math.sin(angle),88-radius*Math.cos(angle)].map(n=>n.toFixed(2));
+ };
+ const line=(a,b)=>'M'+a.join(' ')+'L'+b.join(' ');
+ let ticks='',major='';
+ const steps=large?60:20;
+ for(let i=0;i<=steps;i++){
+  const percent=i*100/steps;
+  if(i%(steps/5)===0)major+=line(point(percent,72),point(percent,86));
+  else ticks+=line(point(percent,76),point(percent,86));
+ }
+ svgNode('path',{class:'ticks',d:ticks},svg);
+ svgNode('path',{class:'major',d:major},svg);
+ if(large){
+  for(let n=0;n<=100;n+=20){
+   const [x,y]=point(n,61);
+   svgNode('text',{class:'scale',x,y},svg).textContent=n;
+  }
+ }
+ if(validPercent(value)){
+  const [cx,cy]=point(value,88);
+  svgNode('path',{class:'needle',d:line(point(value,59),[cx,cy])},svg);
+  svgNode('circle',{class:'tip',cx,cy,r:large?2.4:4},svg);
+ }
+ return svg;
+}
+function quickReadout(target,group){
+ const box=el(target);box.textContent='';
+ const title=document.createElement('div'),name=document.createElement('h3'),status=document.createElement('p');
+ name.textContent=group.title;status.className='readout-state';status.textContent=group.rows[0].value;title.append(name,status);
+ const dl=document.createElement('dl');
+ const preferred=group.rows.find(row=>row.label==='Media volume')||group.rows.find(row=>row.usage&&row.label!=='Boot disk'&&row.label!=='CPU'&&row.label!=='Memory')||group.rows.find(row=>row.label==='Boot disk');
+ for(const label of ['CPU','Memory',preferred?.label||'Boot disk']){
+  const row=group.rows.find(item=>item.label===label),entry=document.createElement('div'),key=document.createElement('dt'),value=document.createElement('dd');
+  entry.className='line';key.textContent=label;
+  const issue=row?.tone==='critical'||row?.tone==='warning';
+  value.textContent=validPercent(row?.percent)?row.percent.toFixed(1)+'%':'—';
+  if(issue){value.className='metric-issue';value.textContent+=' !';value.setAttribute('aria-label',row.value+' '+row.tone);}
+  entry.append(key,value);dl.append(entry);
+ }
+ box.append(title,dl);
+}
 function healthGroup(title,status,readings,storage=[]){
  const rows=[{label:'Status',value:status.text,tone:status.tone}];
  if(readings){
@@ -516,7 +599,7 @@ function healthGroup(title,status,readings,storage=[]){
    const disk=typeof metric==='object'||metric==='disk';
    const value=typeof metric==='object'?metric.used:readings[metric];
    const tone=!validPercent(value)?'unknown':value>=(disk?95:98)?'critical':value>=(disk?85:90)?'warning':'healthy';
-   rows.push({label,value:validPercent(value)?value.toFixed(1)+'% used':'No reading',tone});
+   rows.push({label,value:validPercent(value)?value.toFixed(1)+'% used':'No reading',tone,percent:value,usage:true});
   }
  }
  return {title,rows};
@@ -559,12 +642,13 @@ function paintHealth(){
  const nextKeys=new Set(faults.map(row=>JSON.stringify([row.group,row.label,row.tone])));
  if([...nextKeys].some(key=>!rackFaultKeys.has(key)))ring(false);
  rackFaultKeys=nextKeys;
- const gauge=el('health-gauge');gauge.dataset.tone=tone;
+ const gauge=el('health-gauge');
  gauge.setAttribute('aria-label',label+(score===null?'':' · '+score+' out of 100'));
  el('health-score').textContent=score??'—';
  el('health-state').textContent=label;
- el('gauge-arc').setAttribute('visibility',score===null?'hidden':'visible');
- el('gauge-arc').setAttribute('stroke-dasharray',(score??0)+' 100');
+ el('main-instrument').textContent='';el('main-instrument').append(instrument(score,true));
+ quickReadout('health-overworld',groups[0]);
+ quickReadout('health-pi',groups[1]);
  el('health-summary').textContent=(switchLive?'':'Demo · ')+(activeFaults[0]||(unknown?'Full rack health needs live Pi and Overworld readings.':'All monitored checks are within limits.'))+
   (activeFaults.length>1?' · +'+(activeFaults.length-1)+' more':'')+(unknown&&activeFaults.length?' · Some readings unavailable':'');
  if(el('health-details').hidden)return;
@@ -578,7 +662,8 @@ function paintHealth(){
   for(const row of [...group.rows,...(group.extra||[])]){
    const line=document.createElement('div');line.className='line';
    const key=document.createElement('dt'),value=document.createElement('dd');key.textContent=row.label;value.textContent=row.value;
-   if(row.tone==='warning'||row.tone==='critical'){value.className='metric-'+row.tone;value.textContent+=' · '+row.tone;}
+   if(row.tone==='warning'||row.tone==='critical'){value.className='metric-issue';value.textContent+=' · '+row.tone;}
+   if(row.usage){const dial=document.createElement('span');dial.className='metric-dial';dial.append(instrument(row.percent));value.append(dial);}
    line.append(key,value);list.append(line);
   }
   card.append(title,list);panel.append(card);
