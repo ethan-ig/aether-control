@@ -185,6 +185,76 @@ nav button[aria-current=page]{background:linear-gradient(180deg,#214669,#163455)
 .gauge[data-band=critical] .gauge-label span,.gauge[data-band=warning] .gauge-label span{border-color:#bee1ffe0}
 .health-console button{background:linear-gradient(180deg,#214971,#122f4f);border-color:#86b3d9;color:#eef9ff}
 .health-console button::after{color:#c3e9ff}
+/* The TARDIS: a single circular instrument built into a metal control deck. */
+.shell{display:flex;min-height:100vh;flex-direction:column}
+.shell main{order:0;flex:1}
+.shell aside{order:1;position:relative;top:auto;z-index:2;border-bottom:0;border-top:1px solid #6d94bb;padding:5px 12px;
+ background:repeating-linear-gradient(0deg,#aac4e206 0 1px,transparent 1px 4px),linear-gradient(#1c3958,#0c1e33);box-shadow:0 -8px 26px #030c1884}
+.shell aside button{border-radius:5px;border:1px solid #6a88a5;background:linear-gradient(#3b678c,#1d405e 57%,#122c46 58%);box-shadow:inset 0 1px #c7e2f259,inset 0 -3px #091e30;color:#f2f7f8;min-height:48px}
+.shell aside nav button[aria-current=page]{border-color:#e7ddad;background:linear-gradient(#e5d8a2,#ab9355);color:#211b10;box-shadow:0 0 12px #edcf8466,inset 0 1px #fff3c7,inset 0 -3px #897342}
+.shell aside button:active:not(:disabled){box-shadow:inset 0 3px 5px #080f1e99}
+.shell aside .rail-buttons button{background:linear-gradient(#183951,#101f31);border-color:#527797}
+main{padding:8px 16px 0}
+header{min-height:48px;margin-bottom:5px}
+header .kicker{letter-spacing:.18em;color:#88cfe8}
+header h1{margin-top:0;color:#f9f4df}
+.badge{background:#071922;color:#b7eff7;border-color:#5c8292}
+.health-console{isolation:isolate;grid-template-columns:minmax(0,1fr) minmax(224px,1.24fr) minmax(0,1fr);padding:6px 15px 8px;min-height:302px;gap:5px;
+ border:1px solid #617d90;border-radius:18px 18px 9px 9px;background:radial-gradient(ellipse at 50% 45%,#20495b,#142e45 62%,#0a1e33 95%);box-shadow:inset 0 0 0 5px #0d2738,inset 0 0 0 6px #94aab336,0 10px 28px #010c17ba}
+.health-console::before{background:
+ radial-gradient(ellipse at 50% 46%,transparent 0 53%,#a1baac24 53.4% 54%,transparent 54.4% 61%,#a2c4d12b 61.5% 62%,transparent 62.5%),
+ repeating-linear-gradient(0deg,#accddd08 0 1px,transparent 1px 4px);
+ border:0;bottom:7px}
+.health-console::after{height:auto;top:12px;bottom:12px;left:12px;right:12px;background:
+ radial-gradient(circle at 3px 3px,#c6d4d677 0 1px,#071723 2px 3px,transparent 4px) left top/8px 8px no-repeat,
+ radial-gradient(circle at 3px 3px,#c6d4d677 0 1px,#071723 2px 3px,transparent 4px) right top/8px 8px no-repeat,
+ radial-gradient(circle at 3px 3px,#c6d4d677 0 1px,#071723 2px 3px,transparent 4px) left bottom/8px 8px no-repeat,
+ radial-gradient(circle at 3px 3px,#c6d4d677 0 1px,#071723 2px 3px,transparent 4px) right bottom/8px 8px no-repeat}
+.health-center{position:relative;z-index:1}
+.health-center .kicker{font-size:9px;color:#c3dbe1;letter-spacing:.14em}
+.health-center h2{font:750 15px var(--mono);letter-spacing:.13em;color:#f4e4ab}
+.gauge{width:min(100%,248px);height:199px;margin-top:1px;
+ border-radius:50%;background:radial-gradient(ellipse,#0a293b 0 48%,#173c49 49% 56%,#7d919184 57% 58%,#092335 59% 66%,#79a7bc5c 67% 68%,transparent 69%);box-shadow:none}
+.gauge-label{top:68px}
+.gauge-label strong{font-size:64px;color:#f7f0ce;text-shadow:0 0 17px #f1db7c5c}
+.gauge-label span{margin-top:7px;color:#fff0bb;border-color:#c0a968a0;background:#0b2339;letter-spacing:.09em}
+.gauge[data-band=critical] .gauge-label span,.gauge[data-band=warning] .gauge-label span{border-color:#f3d09e}
+.instrument .bezel{stroke:#b3c8c7;opacity:.78}
+.instrument .ring{stroke:#b3dfdc;opacity:.65}
+.instrument .major{stroke:#ffefc8}.instrument .scale{fill:#e8e2c1}
+.instrument .needle{stroke:#fff0a8;filter:drop-shadow(0 0 3px #efcd71)}
+.instrument .tip{fill:#fff3ba}
+.health-center .subtle{font-size:11px;min-height:15px;margin:1px 0 4px;color:#d0d8cf}
+.health-console button{min-height:48px;min-width:148px;background:linear-gradient(#345d70,#17374d);border-color:#a1b9b9;color:#e8f2ec;box-shadow:inset 0 -3px #0a2537,inset 0 1px #e4f5e13f}
+.health-console button::after{content:"›";color:#f6e4a3}
+.readout{background:none;box-shadow:none;border:none;border-radius:0;min-height:0;padding:1px 7px 0;gap:6px}
+.readout::after{display:none}
+.readout h3{font:800 19px var(--mono);letter-spacing:.015em;color:#e7eff0;text-transform:uppercase}
+.readout .readout-state{font:600 11px var(--mono);color:#b6d5dc}
+.module-id{font-size:9px;color:#81c6d5;letter-spacing:.1em;justify-content:flex-start}
+.module-id::before{content:"";width:7px;height:7px;border-radius:50%;background:#507f89;box-shadow:inset 0 0 0 1px #a2c6c6a1}
+.module-id span:last-child{color:#b1cad2;border-color:#64859066;background:transparent;padding:1px 4px}
+.readout dl{border:0;border-top:1px solid #6b9298a8;border-bottom:1px solid #6b9298a8;border-radius:0;padding:0;background:#04151e42}
+.readout .line{min-height:27px;font:650 11px var(--mono);padding:1px 3px;border-bottom-color:#63819059}
+.readout dd{color:#f1f6e8;font-size:12px}
+.readout dt{color:#bdd6da}
+.rim-trace{padding:2px 2px 0;min-height:32px;margin-top:0}
+.rim-trace .trace-caption{color:#a7c7cb;font:700 9px var(--mono);text-transform:uppercase;letter-spacing:.055em;display:flex;justify-content:space-between;gap:4px}
+.trace-svg{display:block;width:100%;height:23px;margin-top:2px;overflow:visible}
+.trace-grid{stroke:#74a5a85c;stroke-width:1}
+.trace-line{stroke:#9ae7dc;stroke-width:1.5;fill:none;vector-effect:non-scaling-stroke}
+.trace-last{fill:#def4cd}
+.signal-board{padding:4px 7px;border:1px solid #628c945c;color:#bcdae1;font:700 9px var(--mono);letter-spacing:.06em;display:flex;align-items:center;min-height:23px;gap:5px}
+.signal-board .lamp{width:7px;height:7px;background:#4a6467;border:1px solid #a0b6b4;display:inline-block;border-radius:50%;margin-right:5px}
+.health-console[data-link=live] .lamp{background:#9fe0d7;box-shadow:0 0 7px #a0e3d3c0}
+.health-console[data-link=partial] .lamp{background:#cbad6b;box-shadow:0 0 6px #f6d38395}
+.health-console[data-link=lost] .lamp{background:#172b35;box-shadow:none}
+.health-console[data-link=live] #health-overworld .module-id::before{background:#a1e0d5;box-shadow:0 0 6px #91dac6}
+.health-console.received .signal-board .lamp{animation:ack-lamp 1.45s ease-out}
+@keyframes ack-lamp{0%,12%{box-shadow:0 0 0 4px #9ce7d298,0 0 16px 5px #adf5d4;background:#fff7c5}100%{box-shadow:0 0 6px #a0e3d3c0}}
+.tape{min-height:29px;margin-top:5px}
+@media(prefers-reduced-motion:reduce){.health-console.received .signal-board .lamp{animation:none}}
+@media(max-width:670px){.health-console{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}.readout{align-self:start}.shell aside{padding:4px 5px}.shell main{padding-inline:8px}}
 </style></head>
 <body>
 <div class="shell">
@@ -196,9 +266,9 @@ nav button[aria-current=page]{background:linear-gradient(180deg,#214669,#163455)
 <header><div><p class="kicker" id="section-label">Operations / Rack</p><h1 id="title">Rack overview</h1></div><span class="badge" id="mode-badge">OFFLINE DEMO</span></header>
 <section id="rack" class="page">
 <div class="card health-console" id="health-home">
- <section class="readout" id="health-overworld" aria-label="Overworld quick readings"></section>
+ <section class="readout" id="health-overworld" aria-label="TARDIS quick readings"></section>
  <div class="health-center">
-  <p class="kicker">Rack telemetry</p><h2>Overall rack health</h2>
+  <p class="kicker">Overall rack health</p><h2>TARDIS TELEMETRY</h2>
   <div class="gauge" id="health-gauge" role="img" aria-label="Rack health unknown">
    <div id="main-instrument"></div>
    <div class="gauge-label"><strong id="health-score">—</strong><span id="health-state">Checking</span></div>
@@ -213,6 +283,7 @@ nav button[aria-current=page]{background:linear-gradient(180deg,#214669,#163455)
    <div class="line"><dt>Installed memory</dt><dd>16 GB</dd></div>
    <div class="line"><dt>Smart outlet</dt><dd id="aether-outlet">Not checked</dd></div>
   </dl>
+  <div class="signal-board"><span class="lamp" aria-hidden="true"></span><span id="telemetry-link">Waiting for signal</span></div>
  </section>
 </div>
 <div class="card health-details" id="health-details" hidden>
@@ -743,6 +814,46 @@ function syncRackDial(score){
  }
  dialFrame=requestAnimationFrame(move);
 }
+// Each point is a sampled TARDIS CPU value, or a gap. Never generate sample data live.
+const cpuTrace=[];
+function recordTelemetry(value){
+ cpuTrace.push(validPercent(value)?value:null);
+ if(cpuTrace.length>18)cpuTrace.shift();
+}
+function renderTrace(){
+ const wrap=document.createElement('div');wrap.className='rim-trace';
+ const caption=document.createElement('div');caption.className='trace-caption';
+ const label=document.createElement('span'),mode=document.createElement('span');
+ const samples=cpuTrace.filter(validPercent);
+ label.textContent='CPU trace';
+ mode.textContent=!switchLive?'Preview':samples.length?String(samples.length)+(samples.length===1?' sample':' samples'):'No samples';
+ caption.append(label,mode);wrap.append(caption);
+ const svg=svgNode('svg',{class:'trace-svg',viewBox:'0 0 150 25',preserveAspectRatio:'none',role:'img','aria-label':samples.length?'TARDIS CPU history from '+samples.length+' readings':'No TARDIS CPU history'},wrap);
+ svgNode('path',{class:'trace-grid',d:'M0 2H150 M0 13H150 M0 24H150'},svg);
+ let previous=false, d='';
+ cpuTrace.forEach((value,i)=>{
+  if(value===null){previous=false;return;}
+  const x=147-(cpuTrace.length-1-i)*8.4, y=24-value*.22;
+  d+=(previous?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);
+  if(i===cpuTrace.length-1)svgNode('circle',{class:'trace-last',cx:x,cy:y,r:1.4},svg);
+  previous=true;
+ });
+ if(d)svgNode('path',{class:'trace-line',d},svg);
+ return wrap;
+}
+function paintTelemetryLink(){
+ const consolePanel=el('health-home'),label=el('telemetry-link');
+ const link=!switchLive?'demo':monitorFailed?'lost':snapshot?.overworld?.state==='online'?'live':snapshot?'partial':'waiting';
+ consolePanel.dataset.link=link;
+ label.textContent={demo:'Demo signal',lost:'Signal lost',live:'TARDIS signal',partial:'Pi only · no TARDIS signal',waiting:'Waiting for signal'}[link];
+ if(link!=='live'&&link!=='partial')consolePanel.classList.remove('received');
+}
+function pulseTelemetry(){
+ const consolePanel=el('health-home');
+ consolePanel.classList.remove('received');
+ void consolePanel.offsetWidth;
+ consolePanel.classList.add('received');
+}
 function quickReadout(target,group){
  const box=el(target);box.textContent='';
  const title=document.createElement('div'),name=document.createElement('h3'),status=document.createElement('p');
@@ -759,7 +870,7 @@ function quickReadout(target,group){
  }
  const id=document.createElement('div');id.className='module-id';id.setAttribute('aria-hidden','true');
  const role=document.createElement('span'),index=document.createElement('span');role.textContent='Compute / Storage';index.textContent='01';
- id.append(role,index);box.append(id,title,dl);
+ id.append(role,index);box.append(id,title,dl,renderTrace());
 }
 function healthGroup(title,status,readings,storage=[]){
  const rows=[{label:'Status',value:status.text,tone:status.tone}];
@@ -777,7 +888,7 @@ function healthModel(){
  if(!switchLive){
   const faults=[!state.usb?'Switchboard disconnected':null,state.world==='Ready'&&!state.join?'Join tunnel unavailable':null].filter(Boolean);
   return [
-   healthGroup('Overworld · demo',{text:state.link==='fresh'?'Online':state.link==='checking'?'Checking':'No response',tone:state.link==='fresh'?'healthy':state.link==='checking'?'unknown':'critical'},state.link==='fresh'?{cpu:24,memory:52,disk:61}:null,[{name:'Media volume',used:68}]),
+   healthGroup('TARDIS · demo',{text:state.link==='fresh'?'Online':state.link==='checking'?'Checking':'No response',tone:state.link==='fresh'?'healthy':state.link==='checking'?'unknown':'critical'},state.link==='fresh'?{cpu:24,memory:52,disk:61}:null,[{name:'Media volume',used:68}]),
 
     {...healthGroup('Raspberry Pi · demo',{text:'Online',tone:'healthy'},{cpu:12,memory:31,disk:22}),
      extra:faults.map(label=>({label,value:'Fault',tone:'warning'}))}
@@ -786,7 +897,7 @@ function healthModel(){
  const p=snapshot?.overworld, controller=snapshot?.controller;
  const configured=!!p&&p.state!=='unconfigured', online=p?.state==='online';
  const groups=[
-  healthGroup('Overworld',{text:online?'Online':p?.state==='unreachable'?'No response':p?.state==='configuration_error'?'Check configuration':monitorFailed?'No current reading':configured?'Checking':snapshot?'Telemetry not configured':'Checking',tone:online?'healthy':configured?'critical':'unknown'},online?p:null,online?p.storage||[]:[]),
+  healthGroup('TARDIS',{text:online?'Online':p?.state==='unreachable'?'No response':p?.state==='configuration_error'?'Check configuration':monitorFailed?'No current reading':configured?'Checking':snapshot?'Telemetry not configured':'Checking',tone:online?'healthy':configured?'critical':'unknown'},online?p:null,online?p.storage||[]:[]),
   healthGroup('Raspberry Pi',{text:monitorFailed?'Monitor unreachable':snapshot?'Online':'Checking',tone:monitorFailed?'critical':snapshot?'healthy':'unknown'},controller)
  ];
  if(online&&p.storage_error)groups[0].extra=[{label:'Storage',value:'API unavailable',tone:'critical'}];
@@ -815,10 +926,10 @@ function paintHealth(){
  gauge.setAttribute('aria-label',label+(score===null?'':' · '+score+' out of 100'));
  el('health-score').textContent=score??'—';
  el('health-state').textContent=label;
- syncRackDial(score);
+ syncRackDial(score);paintTelemetryLink();
  quickReadout('health-overworld',groups[0]);
  paintAetherOutlet();
- el('health-summary').textContent=(switchLive?'':'Demo · ')+(activeFaults[0]||(unknown?'Full rack health needs live Pi and Overworld readings.':'All monitored checks are within limits.'))+
+ el('health-summary').textContent=(switchLive?'':'Demo · ')+(activeFaults[0]||(unknown?'Full rack health needs live Pi and TARDIS readings.':'All monitored checks are within limits.'))+
   (activeFaults.length>1?' · +'+(activeFaults.length-1)+' more':'')+(unknown&&activeFaults.length?' · Some readings unavailable':'');
  if(el('health-details').hidden)return;
  const panel=el('health-readings'), scroll=panel.scrollTop;
@@ -849,14 +960,17 @@ async function refreshHealth(){
   const body=await reply.json();
   if(!body.ok||!body.controller||!body.overworld||!Array.isArray(body.events))throw Error('No fresh snapshot');
   snapshot=body;monitorFailed=false;
+  recordTelemetry(body.overworld.state==='online'?body.overworld.cpu:null);
+  pulseTelemetry();
   const ids=body.events.map(row=>row.id).filter(Number.isSafeInteger);
   if(seenEventId!==null&&body.events.some(row=>row.id>seenEventId&&['error','critical','warning'].includes(row.level)))ring(false);
   seenEventId=Math.max(seenEventId??0,0,...ids);
   serverEvents=body.events.slice(0,6).map(row=>({message:row.source+': '+row.message,time:row.level.toUpperCase()}));
- }catch(_){snapshot=null;monitorFailed=true}
+ }catch(_){snapshot=null;monitorFailed=true;recordTelemetry(null)}
  finally{clearTimeout(timer);render();setTimeout(refreshHealth,15000)}
 }
 
+if(!switchLive)for(const sample of [18,24,19,29,27,35,22,19,26,24,17,23,34,25,24])recordTelemetry(sample);
 drawSwitches();show('rack');
 if(switchLive)refreshHealth();
 if(switchLive&&new URLSearchParams(location.search).get('update')==='1'){show('system');openUpdater()}
