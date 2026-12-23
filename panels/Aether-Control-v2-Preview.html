@@ -43,7 +43,7 @@ main{padding:9px 17px 6px}header{min-height:47px;margin-bottom:7px}h1{font-size:
 #update-install,#update-apply{background:#c999ff;color:#211031;border-color:#c999ff}
 
 .health-console{min-height:300px;display:grid;justify-items:center;align-content:center;text-align:center;padding:10px 12px 10px;background:radial-gradient(ellipse at 50% 27%,#3c205e 0,transparent 61%),var(--panel);border-color:#543776;gap:7px}
-.health-console h2{font-size:18px;letter-spacing:.03em}.gauge{position:relative;width:min(100%,332px);height:160px;color:var(--ice)}.gauge svg{width:100%;height:100%;display:block;overflow:visible}.gauge path{fill:none;stroke-width:12;stroke-linecap:round}.gauge-track{stroke:#593d73}.gauge-fill{stroke:currentColor;transition:stroke-dasharray .35s ease}
+.health-console h2{font-size:18px;letter-spacing:.03em}.gauge{position:relative;width:min(96%,840px);height:160px;color:var(--ice)}.gauge svg{width:100%;height:100%;display:block;overflow:visible}.gauge path{fill:none;stroke-width:12;stroke-linecap:round;vector-effect:non-scaling-stroke}.gauge-track{stroke:#593d73}.gauge-fill{stroke:currentColor;transition:stroke-dasharray .35s ease}
 .gauge[data-tone=healthy]{color:#a4f1d3}.gauge[data-tone=warning]{color:#ffd195}.gauge[data-tone=critical]{color:#ffa9bd}.gauge[data-tone=unknown]{color:#cfb5e8}
 .gauge-label{position:absolute;top:69px;left:0;right:0;display:grid;justify-items:center}.gauge-label strong{font-size:53px;line-height:1;font-variant-numeric:tabular-nums}.gauge-label span{font-size:13px;font-weight:700;margin-top:5px}.health-console button{background:#c999ff;color:#211031;border-color:#c999ff;padding-inline:20px}.health-console .subtle{max-width:580px}
 .health-details{min-height:308px}.health-details .top{gap:12px}.health-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px;max-height:242px;overflow:auto}.health-grid h3{color:var(--ice);margin-bottom:2px}.health-grid dl{margin:0}.health-grid dt{min-width:0;overflow-wrap:anywhere}.health-grid dd{margin-left:8px;text-align:right;font-variant-numeric:tabular-nums}.health-grid .line{min-height:34px}.metric-warning{color:#ffd195}.metric-critical{color:#ffa9bd}.health-grid .line:last-child{border-bottom:1px solid var(--line)}
@@ -62,7 +62,7 @@ main{padding:9px 17px 6px}header{min-height:47px;margin-bottom:7px}h1{font-size:
 <div class="card health-console" id="health-home">
  <p class="kicker">Overworld operations</p><h2>Overall rack health</h2>
  <div class="gauge" id="health-gauge" data-tone="unknown" role="img" aria-label="Rack health unknown">
-  <svg viewBox="0 0 332 176" aria-hidden="true"><path class="gauge-track" d="M30 153 A136 136 0 0 1 302 153"/><path class="gauge-fill" id="gauge-arc" pathLength="100" stroke-dasharray="0 100" visibility="hidden" d="M30 153 A136 136 0 0 1 302 153"/></svg>
+  <svg viewBox="0 0 640 160" preserveAspectRatio="none" aria-hidden="true"><path class="gauge-track" d="M20 145 C20 72 150 22 320 22 S620 72 620 145"/><path class="gauge-fill" id="gauge-arc" pathLength="100" stroke-dasharray="0 100" visibility="hidden" d="M20 145 C20 72 150 22 320 22 S620 72 620 145"/></svg>
   <div class="gauge-label"><strong id="health-score">—</strong><span id="health-state">Checking</span></div>
  </div>
  <p class="subtle" id="health-summary" role="status">Waiting for rack readings.</p>

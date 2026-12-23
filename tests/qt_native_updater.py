@@ -21,6 +21,8 @@ script = r"""(async()=>{
   assert(innerWidth===800&&innerHeight===480,'viewport');
   assert(await until(()=>el('health-state').textContent==='Critical'),'a 96% media volume beats normal CPU, RAM and boot disk');
   assert(el('health-score').textContent==='30'&&document.documentElement.scrollHeight<=innerHeight,'hero fits');
+  const arc=el('gauge-arc').getBoundingClientRect(), bounds=el('health-home').getBoundingClientRect();
+  assert(arc.width>=bounds.width*.82 && arc.left>bounds.left && arc.right<bounds.right,'gauge fills the card without clipping');
   el('health-open').click();assert(!el('health-details').hidden&&el('health-readings').textContent.includes('96.0% used'),'details name real reading');
   assert(document.documentElement.scrollHeight<=innerHeight,'details fit');
   el('health-back').click();
