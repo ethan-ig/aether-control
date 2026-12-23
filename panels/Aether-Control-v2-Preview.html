@@ -288,6 +288,56 @@ header h1{margin-top:0;color:#f9f4df}
 @keyframes scanner-pass{0%{transform:translateY(-75px);opacity:0}24%{opacity:.64}74%{opacity:.44}100%{transform:translateY(215px);opacity:0}}
 @media(prefers-reduced-motion:reduce){.health-console.received[data-link=live] .scanner-sweep{animation:none}}
 @media(max-width:670px){.console-glyphs{opacity:.63}}
+
+/* Slow instrument motion. It is decoration, not a signal or alarm. */
+.oracle-ring .glyph-motion{transform-origin:0px 0px;animation:glyph-turn 63s linear infinite;}
+.oracle-ring:nth-of-type(2n) .glyph-motion{animation-duration:47s;animation-direction:reverse;animation-delay:-17s}
+.oracle-ring:nth-of-type(3n) .glyph-motion{animation-duration:81s;animation-delay:-26s}
+.console-glyphs .orbit{transform-origin:400px 158px;animation:orbital-drift 27s ease-in-out infinite alternate}
+@keyframes glyph-turn{to{transform:rotate(360deg)}}
+@keyframes orbital-drift{from{transform:rotate(-6deg)}to{transform:rotate(7deg)}}
+@media(prefers-reduced-motion:reduce){.oracle-ring .glyph-motion,.console-glyphs .orbit{animation:none}}
+
+/* The full console changes state, not only the dial. Red is steady, never flashing. */
+#red-alert{color:#fff4ec;background:#7e2524;border:1px solid #ff9d82;box-shadow:0 0 11px #fb503070}
+#red-alert::before{background:#ffc2a3;border-color:#ffd9bc}
+body[data-alarm=critical]{
+ --bg:#170b10;--panel:#281317;--line:#653338;--fg:#fff4ec;--muted:#edc6bf;--ice:#ffc3aa;--good:#ffdec6;--warn:#ffb69e;
+ background:radial-gradient(ellipse at 50% -20%,#662222,#2d1018 47%,#15090d 100%)
+}
+body[data-alarm=critical] #mode-badge{display:none}
+body[data-alarm=critical] header .kicker,body[data-alarm=critical] .health-center .kicker{color:#ffbaa4}
+body[data-alarm=critical] .shell aside{background:linear-gradient(#552322,#291319);border-color:#9d5550;box-shadow:0 -6px 21px #11030787}
+body[data-alarm=critical] .shell aside button{background:linear-gradient(#6d3935,#432124 57%,#33181f 58%);border-color:#ac645f;box-shadow:inset 0 1px #ffd0be55,inset 0 -3px #28121d}
+body[data-alarm=critical] .shell aside nav button[aria-current=page]{background:linear-gradient(#ffd3a5,#cf8867);border-color:#ffd8b6;color:#28140e;box-shadow:inset 0 1px #ffdfc4,inset 0 -3px #a55e48}
+body[data-alarm=critical] .mark{color:#ffdeca;background:#46231f;border-color:#ac6557;box-shadow:0 0 10px #f6654655}
+body[data-alarm=critical] .glass{fill:#ffd4b6;stroke:#ffe4c9;filter:drop-shadow(0 0 2px #fc6a45)}
+body[data-alarm=critical] .mullion{stroke:#8b4235}
+body[data-alarm=critical] .brand p,body[data-alarm=critical] .readout .readout-state,body[data-alarm=critical] .readout dt,body[data-alarm=critical] .trace-caption,body[data-alarm=critical] .signal-board{color:#ecc3bc}
+body[data-alarm=critical] .card,body[data-alarm=critical] .switch-confirm .card{background:linear-gradient(152deg,#3c1e24,#221119);border-color:#965352}
+body[data-alarm=critical] .health-console{background:radial-gradient(ellipse at 50% 40%,#7b3228,#4e1e24 54%,#27121c 94%);border-color:#aa6054;box-shadow:inset 0 0 0 5px #2a141bb0,inset 0 0 22px #16091088}
+body[data-alarm=critical] .health-console::before{background:repeating-linear-gradient(0deg,transparent 0 3px,#ff9b7620 3px 4px)}
+body[data-alarm=critical] .world-grid{color:#ff826b;opacity:.54}
+body[data-alarm=critical] .world-grid g[fill]{stroke:#ffbd9e;fill:#5f2729}
+body[data-alarm=critical] .oracle-ring{color:#ffa37e;opacity:.47}
+body[data-alarm=critical] .oracle-ring g[fill]{fill:#5f2729}
+body[data-alarm=critical] .orbit,body[data-alarm=critical] .scanner-sweep{stroke:#ffb18d}
+body[data-alarm=critical] .gauge{background:radial-gradient(ellipse,#33161b 0 48%,#522427 49% 56%,#d58e7184 57% 58%,#422225 59% 66%,#d08a6b5c 67% 68%,transparent 69%)}
+body[data-alarm=critical] .gauge-label strong{color:#fff1d8;text-shadow:0 0 20px #ff9e66a0}
+body[data-alarm=critical] .gauge-label span{background:#481c23;color:#ffe1b9;border-color:#ff9d7e}
+body[data-alarm=critical] .instrument .bezel,body[data-alarm=critical] .instrument .ring,body[data-alarm=critical] .instrument .ticks{stroke:#e99c83}
+body[data-alarm=critical] .gauge .rotor-rail,body[data-alarm=critical] .gauge .rotor-lens{stroke:#e4a18f}
+body[data-alarm=critical] .gauge .rotor-echo{stroke:#ff9574}
+body[data-alarm=critical] .module-id{color:#ffad96}
+body[data-alarm=critical] .module-id span:last-child,body[data-alarm=critical] .signal-board{border-color:#e4968070}
+body[data-alarm=critical] .readout dl{background:#200b144a;border-color:#ab6960}
+body[data-alarm=critical] .readout .line{border-color:#a9555c60}
+body[data-alarm=critical] .trace-grid{stroke:#c785795c}
+body[data-alarm=critical] .trace-line{stroke:#ffc2a1}
+body[data-alarm=critical] button,body[data-alarm=critical] .health-console button{background:linear-gradient(#774239,#4b262b);border-color:#be7771;color:#fff1df}
+body[data-alarm=critical] .fascia-controls #rotor-test:not([data-testing=true]){background:linear-gradient(#774239,#4b262b);border-color:#be7771}
+body[data-alarm=critical] .status,body[data-alarm=critical] .status[data-tone]{background:#442027;border-color:#a86159;color:#ffd6be}
+body[data-alarm=critical] .health-center .subtle,body[data-alarm=critical] .tape,body[data-alarm=critical] .tape strong,body[data-alarm=critical] .tape strong::before{color:#f1c7b7}
 </style></head>
 <body>
 <div class="shell">
@@ -296,7 +346,7 @@ header h1{margin-top:0;color:#f9f4df}
 <button type="button" data-page="rack" aria-current="page"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M6 7h8M6 10h8M6 13h5"/></svg><span>Rack</span></button><button type="button" data-page="services"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15v-5l5-5 5 5v5zM7.5 12.5h5"/><path d="M10 2.5v2"/></svg><span>Services</span></button><button type="button" data-page="switches"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 14h14"/><circle cx="7" cy="6" r="2.2" fill="#2b1f3b"/><circle cx="13" cy="14" r="2.2" fill="#2b1f3b"/></svg><span>Switches</span></button><button type="button" data-page="activity"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 11h4l2-5 4 8 2-4h4"/></svg><span>Activity</span></button><button type="button" data-page="system"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l7 4v7l-7 4-7-4v-7z"/><circle cx="10" cy="10" r="2.5"/></svg><span>System</span></button>
 </nav><div class="rail-buttons" aria-label="Browse views"><button type="button" id="prev-view" aria-label="Previous view">‹</button><button type="button" id="next-view" aria-label="Next view">›</button></div></aside>
 <main>
-<header><div><p class="kicker" id="section-label">Operations / Rack</p><h1 id="title">Rack overview</h1></div><span class="badge" id="mode-badge">OFFLINE DEMO</span></header>
+<header><div><p class="kicker" id="section-label">Operations / Rack</p><h1 id="title">Rack overview</h1></div><span class="badge" id="mode-badge">OFFLINE DEMO</span><span class="badge" id="red-alert" role="alert" hidden>RED ALERT</span></header>
 <section id="rack" class="page">
 <div class="card health-console" id="health-home">
  <svg class="console-glyphs" aria-hidden="true" focusable="false" viewBox="0 0 800 330" preserveAspectRatio="xMidYMid slice" fill="none" stroke-linecap="round">
@@ -333,45 +383,45 @@ header h1{margin-top:0;color:#f9f4df}
     <circle cx="260" cy="104" r="5"/><circle cx="283" cy="78" r="2.3"/><circle cx="511" cy="74" r="4"/><circle cx="548" cy="121" r="4.7"/><circle cx="510" cy="233" r="5"/><circle cx="529" cy="223" r="2.5"/><circle cx="275" cy="203" r="3.8"/><circle cx="350" cy="254" r="3"/>
    </g>
   </g>
-  <g class="oracle-ring" transform="translate(132 54) rotate(-23) scale(1.00)" stroke="currentColor">
+  <g class="oracle-ring" transform="translate(132 54) rotate(-23) scale(1.00)" stroke="currentColor"><g class="glyph-motion">
    <circle r="42" stroke-width="1.05"/><circle r="37" stroke-width=".65" stroke-dasharray="24 4 11 7"/>
    <ellipse rx="30" ry="13" transform="rotate(-16)"/><ellipse rx="27" ry="8" transform="rotate(18)"/><path d="M-36 0H29M0-33V-10M0 11V37M-16-24a29 29 0 0 1 31 0"/>
-   <g fill="#143252"><circle cx="-25" cy="-14" r="4"/><circle cx="-30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g>
+   <g fill="#143252"><circle cx="-25" cy="-14" r="4"/><circle cx="-30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g></g>
   </g>
-  <g class="oracle-ring" transform="translate(94 264) rotate(22) scale(1.02)" stroke="currentColor">
+  <g class="oracle-ring" transform="translate(94 264) rotate(22) scale(1.02)" stroke="currentColor"><g class="glyph-motion">
    <circle r="42" stroke-width="1.05"/><circle r="37" stroke-width=".65" stroke-dasharray="24 4 11 7"/>
    <circle r="27" stroke-dasharray="109 63" transform="rotate(39)"/><circle cx="-11" cy="4" r="13"/><path d="M-36 5h11m27 0h20l10-11m-12 17v17h-14m-19-42v-18"/>
-   <g fill="#143252"><circle cx="22" cy="-14" r="4"/><circle cx="30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g>
+   <g fill="#143252"><circle cx="22" cy="-14" r="4"/><circle cx="30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g></g>
   </g>
-  <g class="oracle-ring" transform="translate(196 251) rotate(89) scale(0.52)" stroke="currentColor">
+  <g class="oracle-ring" transform="translate(196 251) rotate(89) scale(0.52)" stroke="currentColor"><g class="glyph-motion">
    <circle r="42" stroke-width="1.05"/><circle r="37" stroke-width=".65" stroke-dasharray="24 4 11 7"/>
    <path d="M-27 24L0-30l27 54zm-32-24h64M0-30v60" stroke-width=".85"/><circle r="15"/><ellipse rx="28" ry="12" transform="rotate(55)"/>
-   <g fill="#143252"><circle cx="-25" cy="-14" r="4"/><circle cx="-30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g>
+   <g fill="#143252"><circle cx="-25" cy="-14" r="4"/><circle cx="-30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g></g>
   </g>
-  <g class="oracle-ring" transform="translate(686 60) rotate(32) scale(0.79)" stroke="currentColor">
+  <g class="oracle-ring" transform="translate(686 60) rotate(32) scale(0.79)" stroke="currentColor"><g class="glyph-motion">
    <circle r="42" stroke-width="1.05"/><circle r="37" stroke-width=".65" stroke-dasharray="24 4 11 7"/>
    <ellipse rx="30" ry="13" transform="rotate(-16)"/><ellipse rx="27" ry="8" transform="rotate(18)"/><path d="M-36 0H29M0-33V-10M0 11V37M-16-24a29 29 0 0 1 31 0"/>
-   <g fill="#143252"><circle cx="22" cy="-14" r="4"/><circle cx="30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g>
+   <g fill="#143252"><circle cx="22" cy="-14" r="4"/><circle cx="30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g></g>
   </g>
-  <g class="oracle-ring" transform="translate(710 250) rotate(-45) scale(1.14)" stroke="currentColor">
+  <g class="oracle-ring" transform="translate(710 250) rotate(-45) scale(1.14)" stroke="currentColor"><g class="glyph-motion">
    <circle r="42" stroke-width="1.05"/><circle r="37" stroke-width=".65" stroke-dasharray="24 4 11 7"/>
    <circle r="27" stroke-dasharray="109 63" transform="rotate(39)"/><circle cx="-11" cy="4" r="13"/><path d="M-36 5h11m27 0h20l10-11m-12 17v17h-14m-19-42v-18"/>
-   <g fill="#143252"><circle cx="-25" cy="-14" r="4"/><circle cx="-30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g>
+   <g fill="#143252"><circle cx="-25" cy="-14" r="4"/><circle cx="-30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g></g>
   </g>
-  <g class="oracle-ring" transform="translate(612 277) rotate(6) scale(0.55)" stroke="currentColor">
+  <g class="oracle-ring" transform="translate(612 277) rotate(6) scale(0.55)" stroke="currentColor"><g class="glyph-motion">
    <circle r="42" stroke-width="1.05"/><circle r="37" stroke-width=".65" stroke-dasharray="24 4 11 7"/>
    <path d="M-27 24L0-30l27 54zm-32-24h64M0-30v60" stroke-width=".85"/><circle r="15"/><ellipse rx="28" ry="12" transform="rotate(55)"/>
-   <g fill="#143252"><circle cx="22" cy="-14" r="4"/><circle cx="30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g>
+   <g fill="#143252"><circle cx="22" cy="-14" r="4"/><circle cx="30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g></g>
   </g>
-  <g class="oracle-ring" transform="translate(42 119) rotate(11) scale(0.38)" stroke="currentColor">
+  <g class="oracle-ring" transform="translate(42 119) rotate(11) scale(0.38)" stroke="currentColor"><g class="glyph-motion">
    <circle r="42" stroke-width="1.05"/><circle r="37" stroke-width=".65" stroke-dasharray="24 4 11 7"/>
    <ellipse rx="30" ry="13" transform="rotate(-16)"/><ellipse rx="27" ry="8" transform="rotate(18)"/><path d="M-36 0H29M0-33V-10M0 11V37M-16-24a29 29 0 0 1 31 0"/>
-   <g fill="#143252"><circle cx="-25" cy="-14" r="4"/><circle cx="-30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g>
+   <g fill="#143252"><circle cx="-25" cy="-14" r="4"/><circle cx="-30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g></g>
   </g>
-  <g class="oracle-ring" transform="translate(752 128) rotate(91) scale(0.50)" stroke="currentColor">
+  <g class="oracle-ring" transform="translate(752 128) rotate(91) scale(0.50)" stroke="currentColor"><g class="glyph-motion">
    <circle r="42" stroke-width="1.05"/><circle r="37" stroke-width=".65" stroke-dasharray="24 4 11 7"/>
    <circle r="27" stroke-dasharray="109 63" transform="rotate(39)"/><circle cx="-11" cy="4" r="13"/><path d="M-36 5h11m27 0h20l10-11m-12 17v17h-14m-19-42v-18"/>
-   <g fill="#143252"><circle cx="22" cy="-14" r="4"/><circle cx="30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g>
+   <g fill="#143252"><circle cx="22" cy="-14" r="4"/><circle cx="30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g></g>
   </g>
  </svg>
  <section class="readout" id="health-overworld" aria-label="TARDIS quick readings"></section>
@@ -1053,6 +1103,13 @@ function paintHealth(){
  }
  activeFaults.push(...appFaults);
  const tone=faults[0]?.tone==='critical'?'critical':activeFaults.length?'warning':unknown?'unknown':'healthy';
+ const critical=tone==='critical';
+ document.body.dataset.alarm=critical?'critical':'normal';
+ const alert=el('red-alert');
+ if(alert.hidden===critical){
+  alert.textContent=switchLive?'RED ALERT':'DEMO · RED ALERT';
+  alert.hidden=!critical;
+ }
  const score={healthy:100,warning:70,critical:30,unknown:null}[tone];
  const label={healthy:'Healthy',warning:'Needs attention',critical:'Critical',unknown:'Not enough data'}[tone];
  const nextKeys=new Set(faults.map(row=>JSON.stringify([row.group,row.label,row.tone])));
