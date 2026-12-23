@@ -67,8 +67,8 @@ main{padding:9px 17px 6px}header{min-height:47px;margin-bottom:7px}h1{font-size:
 .readout dd{margin:0 0 0 6px;text-align:right;font-variant-numeric:tabular-nums;font-weight:680}
 .readout .line{min-height:33px;font-size:13px}
 .readout .metric-issue{color:#fff4ff;font-weight:800}
-.health-details{min-height:308px}.health-details .top{gap:12px}
-.health-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px;max-height:242px;overflow:auto}
+.health-details{min-height:297px}.health-details .top{gap:12px}
+.health-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px;max-height:229px;overflow:auto}
 .health-grid h3{color:var(--ice);margin-bottom:2px}.health-grid dl{margin:0}.health-grid dt{min-width:0;overflow-wrap:anywhere}
 .health-grid dd{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin:0 0 0 6px;text-align:right;font-variant-numeric:tabular-nums}
 .health-grid .line{min-height:37px}.metric-issue{font-weight:750;color:#fff4ff}.health-grid .line:last-child{border-bottom:1px solid var(--line)}
@@ -76,12 +76,91 @@ main{padding:9px 17px 6px}header{min-height:47px;margin-bottom:7px}h1{font-size:
 @media(max-width:670px){.health-console{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.health-center{grid-column:1/-1;grid-row:1}.readout{align-content:start}}
 #audio-dialog .card{max-width:520px;border-color:var(--line)}#audio-dialog .subtle{margin:9px 0}#bell-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.audio-actions{display:flex;flex-wrap:wrap;gap:6px}
 @media(max-width:520px){.health-grid{grid-template-columns:1fr}}
+/* Nightshift: an etched rack instrument, not a set of generic dashboard tiles. */
+:root{--bg:#0c0815;--panel:#171023;--line:#362848;--fg:#f6efff;--muted:#c4b6d4;--ice:#dfc2fd;--good:#e9d4ff;--warn:#dec1f6;--etched:#b694d8;--mono:ui-monospace,"DejaVu Sans Mono",monospace}
+body{background:radial-gradient(ellipse at 50% 0,#221538 0,#100b1c 47%,#090610 100%);font-size:14px}
+.shell aside{padding:4px 13px;background:linear-gradient(180deg,#1b1426,#120c1e);border-color:#3b2e4e}
+.brand{gap:8px;padding:0 12px 0 1px}
+.mark{display:grid;place-items:center;width:34px;height:34px;margin:0;border:1px solid #715489;border-radius:8px;background:#281939;color:#ead6ff;box-shadow:inset 0 0 12px #c3a1ee1f}
+.mark svg,.nav-icon{width:17px;height:17px;vertical-align:middle;flex:none;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.mark svg{width:25px;height:25px}
+.brand-name{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.1em}
+.brand p{margin-top:2px;color:#ac98c4;font:9px var(--mono);letter-spacing:.09em;text-transform:uppercase}
+nav button{display:inline-flex;align-items:center;justify-content:center;padding:4px 7px;font-size:13px;border-radius:7px;position:relative}
+.nav-icon{margin-right:5px}
+nav button[aria-current=page]{background:linear-gradient(180deg,#322145,#24172f);color:#f0ddff;border-color:#614676;box-shadow:inset 0 -2px #c39ce8}
+.rail-buttons button{border-radius:7px;background:#180f26;color:#d6bbe9;border-color:#473557}
+.rail-buttons button:disabled{opacity:.34}
+main{padding:10px 16px 6px}
+header{min-height:50px;margin-bottom:9px}
+header .kicker,.health-center .kicker{font:700 10px var(--mono);letter-spacing:.15em;color:#c6a2e5}
+header h1{font-weight:750;font-size:29px;letter-spacing:-.045em}
+.badge,.status{font:700 10px var(--mono);letter-spacing:.035em;border-color:#584268;border-radius:6px;color:#dfcef3;background:#1c142a}
+.badge{padding:8px 10px;display:inline-flex;align-items:center;letter-spacing:.07em}
+.badge::before{content:"";width:6px;height:6px;margin-right:7px;border:1px solid #c8a5e3;transform:rotate(45deg)}
+.badge[data-live=true]::before{background:#d5b0f7;box-shadow:0 0 8px #cf9bfc}
+.status[data-tone=good]{background:#271a36;border-color:#634976;color:#eedbff}
+.status[data-tone=warn]{background:#33223f;border-color:#8c6a9e;color:#f6dcff}
+button{background:linear-gradient(180deg,#2b1f3b,#1f152d);border-color:#5c456c;border-radius:7px;box-shadow:inset 0 1px #f4ddff15}
+button:active:not(:disabled){background:#39254f}
+.card{background:linear-gradient(155deg,#1c142b,#120c1f);border-color:#453358;border-radius:10px;box-shadow:inset 0 1px #e5c4ff0f}
+.switch-confirm .card,.services .confirm .card,#audio-dialog .card{border-color:#7a5d8f;background:linear-gradient(150deg,#2b1c3d,#170e24);box-shadow:0 24px 64px #050309cc}
+#update-install,#update-apply{background:linear-gradient(180deg,#e3c9f7,#b98bdf);border-color:#e5c5fd;color:#160b23}
+.services{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.service-card{margin:0;padding:12px}
+.service-card:first-child{grid-column:1/-1}
+.service-card:nth-child(2),.service-card:nth-child(3){min-height:88px;display:grid;align-content:center}
+.service-card h2,.outlets h2,.system h2,#activity h2,.health-details h2{letter-spacing:-.02em}
+.service-card .line{margin-top:8px;padding:4px 0;border-top:1px solid var(--line);border-bottom:0}
+.outlets .line{padding-inline:6px}
+.system .card h2::after,#activity h2::after{content:"";display:inline-block;width:21px;height:3px;margin:0 0 3px 8px;background:repeating-linear-gradient(90deg,#ba96dc 0 3px,transparent 3px 6px)}
+.events time{font:700 11px var(--mono);color:#ddc4f4}
+.events li{padding-inline:7px;border-bottom-color:#30223f}
+.events li:nth-child(2n){background:#b083d309}
+.tape{display:flex;align-items:center;gap:9px;min-height:30px;margin-top:8px;padding:5px 8px;font-size:12px;color:#c4b6d4;border-color:#36264b}
+.tape strong{font:750 10px var(--mono);text-transform:uppercase;letter-spacing:.09em;color:#dbc0f3;white-space:nowrap}
+.tape strong::before{content:"◆";margin-right:6px;color:#b989dc;font-size:8px}
+#latest{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.health-console{position:relative;min-height:302px;isolation:isolate;gap:13px;padding:11px 15px;
+ background:radial-gradient(ellipse at 50% 43%,#482664 0,#27183e 39%,#130c22 88%);border-color:#60477b;box-shadow:inset 0 0 30px #08051073,0 12px 28px #07041058}
+.health-console::before{content:"";position:absolute;top:7px;right:7px;bottom:7px;left:7px;pointer-events:none;z-index:-1;border:1px solid #8d6ca124;border-radius:6px;
+ background:repeating-linear-gradient(0deg,transparent 0 19px,#c5a0e009 19px 20px),repeating-linear-gradient(90deg,transparent 0 19px,#c5a0e00a 19px 20px)}
+.health-console::after{content:"";pointer-events:none;position:absolute;left:6px;right:6px;top:6px;height:10px;background:linear-gradient(#a986c3,#a986c3) left top/16px 1px no-repeat,linear-gradient(#a986c3,#a986c3) right top/16px 1px no-repeat,linear-gradient(#a986c3,#a986c3) left top/1px 8px no-repeat,linear-gradient(#a986c3,#a986c3) right top/1px 8px no-repeat}
+.health-center{align-self:center}
+.health-center h2{color:#f8eaff;font-size:17px;line-height:1.18;font-weight:700;letter-spacing:.02em}
+.health-center .subtle{min-height:23px;margin:1px 0 4px;color:#d8c5ea;font-size:11px;line-height:1.27}
+.gauge{width:min(100%,245px);height:174px}
+.gauge-label{top:57px}
+.gauge-label strong{font-size:61px;line-height:.98;letter-spacing:-.065em;font-weight:760;text-shadow:0 3px 22px #ddabff45}
+.gauge-label span{margin-top:12px;padding:3px 8px;border:1px solid #9875b572;border-radius:4px;font:700 10px var(--mono);letter-spacing:.045em;color:#f1d9fa;text-transform:uppercase}
+.gauge[data-band=critical] .gauge-label span,.gauge[data-band=warning] .gauge-label span{border-style:dashed;border-color:#e4bff8a8}
+.instrument .bezel{fill:none;stroke:#b587d7;stroke-width:.6;opacity:.55}
+.instrument .ring{fill:none;stroke:#b28bd4;stroke-width:.45;opacity:.27;stroke-dasharray:1 2.4}
+.instrument .ticks{stroke:#c4a6de;opacity:.76}
+.instrument .major{stroke:#f4dcff}
+.instrument .needle{stroke:#f6d9ff;filter:drop-shadow(0 0 3px #d696ffc0)}
+.instrument .tip{fill:#fbebff}
+.instrument .scale{fill:#e9cff8}
+.readout{position:relative;isolation:isolate;align-self:center;min-height:201px;display:grid;align-content:start;gap:7px;padding:10px 10px 8px;border:1px solid #72548c;border-radius:7px;background:linear-gradient(155deg,#271b39 0,#171025 85%);box-shadow:inset 0 0 0 3px #1a1226,0 7px 13px #10081954}
+.readout::after{content:"";position:absolute;pointer-events:none;bottom:4px;left:7px;right:7px;height:2px;background:repeating-linear-gradient(90deg,#b48ace62 0 3px,transparent 3px 6px);opacity:.65}
+.readout h3{font-size:19px;line-height:1.04;letter-spacing:-.025em}
+.readout .readout-state{margin-top:4px;font-size:11px;line-height:1.2;min-height:14px;color:#cdb9df;overflow-wrap:anywhere}
+.module-id{display:flex;justify-content:space-between;align-items:center;gap:4px;font:700 9px var(--mono);color:#c6a5e2;letter-spacing:.065em;text-transform:uppercase}
+.module-id span:last-child{color:#f4dafa;border:1px solid #77618b;border-radius:3px;padding:2px 4px}
+.readout dl{border-color:#49365d;border-radius:5px;background:#110b1ce0;padding:0 7px}
+.readout .line{min-height:30px;font-size:12px;gap:3px}
+.readout dd{font:700 12px var(--mono);margin-left:3px;color:#ead6fa}
+.readout .metric-issue{color:#fff0ff}
+.health-console button{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#3e2b54,#2a1b40);color:#f5e5ff;border:1px solid #936db1;font-size:13px;letter-spacing:.02em;min-width:164px;box-shadow:inset 0 1px #f3d0ff30}
+.health-console button::after{content:"↗";margin-left:8px;font:700 15px var(--mono);color:#deadef}
+@media(max-width:670px){.health-console{gap:12px}.health-center{grid-column:1/-1;grid-row:1}.readout{min-height:190px;align-self:stretch}.nav-icon{display:none}}
+@media(max-width:460px){nav button{gap:3px;margin:0;padding-inline:6px}main{padding:7px}.rail-buttons button{margin-left:2px}.system .top{align-items:flex-start;flex-wrap:wrap;row-gap:6px}.system .buttons{flex-wrap:wrap}.services{display:block}.service-card{margin-bottom:8px}.readout h3{font-size:16px}}
 </style></head>
 <body>
 <div class="shell">
-<aside><div class="brand"><span class="mark" aria-hidden="true">∿</span><div><span class="brand-name">Aether</span><p>Control v2</p></div></div>
+<aside><div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19L12 4l8 15M8 13h8M3 15h18"/><circle cx="12" cy="4" r="1.2"/></svg></span><div><span class="brand-name">Aether</span><p>Control panel</p></div></div>
 <nav aria-label="Panel views">
-<button type="button" data-page="rack" aria-current="page">Rack</button><button type="button" data-page="services">Services</button><button type="button" data-page="switches">Switches</button><button type="button" data-page="activity">Activity</button><button type="button" data-page="system">System</button>
+<button type="button" data-page="rack" aria-current="page"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M6 7h8M6 10h8M6 13h5"/></svg><span>Rack</span></button><button type="button" data-page="services"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15v-5l5-5 5 5v5zM7.5 12.5h5"/><path d="M10 2.5v2"/></svg><span>Services</span></button><button type="button" data-page="switches"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 14h14"/><circle cx="7" cy="6" r="2.2" fill="#2b1f3b"/><circle cx="13" cy="14" r="2.2" fill="#2b1f3b"/></svg><span>Switches</span></button><button type="button" data-page="activity"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 11h4l2-5 4 8 2-4h4"/></svg><span>Activity</span></button><button type="button" data-page="system"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l7 4v7l-7 4-7-4v-7z"/><circle cx="10" cy="10" r="2.5"/></svg><span>System</span></button>
 </nav><div class="rail-buttons" aria-label="Browse views"><button type="button" id="prev-view" aria-label="Previous view">‹</button><button type="button" id="next-view" aria-label="Next view">›</button></div></aside>
 <main>
 <header><div><p class="kicker" id="section-label">Operations / Rack</p><h1 id="title">Rack overview</h1></div><span class="badge" id="mode-badge">OFFLINE DEMO</span></header>
@@ -89,7 +168,7 @@ main{padding:9px 17px 6px}header{min-height:47px;margin-bottom:7px}h1{font-size:
 <div class="card health-console" id="health-home">
  <section class="readout" id="health-overworld" aria-label="Overworld quick readings"></section>
  <div class="health-center">
-  <p class="kicker">Overworld operations</p><h2>Overall rack health</h2>
+  <p class="kicker">Rack telemetry</p><h2>Overall rack health</h2>
   <div class="gauge" id="health-gauge" role="img" aria-label="Rack health unknown">
    <div id="main-instrument"></div>
    <div class="gauge-label"><strong id="health-score">—</strong><span id="health-state">Checking</span></div>
@@ -98,7 +177,7 @@ main{padding:9px 17px 6px}header{min-height:47px;margin-bottom:7px}h1{font-size:
   <button id="health-open">View health details</button>
  </div>
  <section class="readout" id="health-aether" aria-label="Aether quick readings">
-  <div><h3>Aether</h3><p class="readout-state">Mac mini · iMessage bridge</p></div>
+  <div class="module-id" aria-hidden="true"><span>Communications</span><span>02</span></div><div><h3>Aether</h3><p class="readout-state">Mac mini · iMessage bridge</p></div>
   <dl>
    <div class="line"><dt>Chip</dt><dd>Apple M4</dd></div>
    <div class="line"><dt>Installed memory</dt><dd>16 GB</dd></div>
@@ -138,7 +217,7 @@ main{padding:9px 17px 6px}header{min-height:47px;margin-bottom:7px}h1{font-size:
 <button id="audio-open" type="button">Alert sounds</button><button id="flip-display" type="button">Rotate 180°</button><button id="updater-link" type="button" hidden>Software updates</button>
 </div></div></div>
 </section>
-<footer class="tape" aria-live="polite"><strong>Latest</strong><span id="latest"></span></footer>
+<footer class="tape" aria-live="polite"><strong>Event feed</strong><span id="latest"></span></footer>
 </main>
 <div id="audio-dialog" class="switch-confirm" role="dialog" aria-modal="true" aria-labelledby="audio-heading" hidden>
  <div class="card">
@@ -183,6 +262,7 @@ function show(page){
  if(page!=='services')state.confirming=false;
  if(page!=='rack'){el('health-home').hidden=false;el('health-details').hidden=true;}
  for(const key of Object.keys(titles))el(key).hidden=key!==page;
+ el('mode-badge').dataset.live=String(switchLive&&['rack','switches','activity'].includes(page));
  for(const tab of document.querySelectorAll('nav button')){if(tab.dataset.page===page)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current')}
  el('title').textContent=titles[page];el('section-label').textContent='Operations / '+page;
  el('prev-view').disabled=page===pages[0];el('next-view').disabled=page===pages[pages.length-1];
@@ -562,7 +642,7 @@ function svgNode(name,attrs,parent){
 }
 function instrument(value, large=false){
  const svg=document.createElementNS(svgNS,'svg');
- svg.setAttribute('class','instrument');svg.setAttribute('viewBox','0 0 220 165');svg.setAttribute('aria-hidden','true');
+ svg.setAttribute('class','instrument');svg.setAttribute('viewBox',large?'0 -10 220 197':'0 0 220 165');svg.setAttribute('aria-hidden','true');
  const point=(percent,radius)=>{
   const angle=(percent*2.64-132)*Math.PI/180;
   return [110+radius*Math.sin(angle),88-radius*Math.cos(angle)].map(n=>n.toFixed(2));
@@ -574,6 +654,14 @@ function instrument(value, large=false){
   const percent=i*100/steps;
   if(i%(steps/5)===0)major+=line(point(percent,72),point(percent,86));
   else ticks+=line(point(percent,76),point(percent,86));
+ }
+ if(large){
+  svgNode('circle',{class:'bezel',cx:110,cy:88,r:92},svg);
+  svgNode('circle',{class:'ring',cx:110,cy:88,r:68},svg);
+  for(const [cx,cy] of [[22,88],[198,88],[110,0],[110,176]]) {
+   // Locator diamonds are decorative; the numbered scale alone carries data.
+   svgNode('path',{class:'bezel',d:'M'+cx+' '+(cy-2)+'l2 2 -2 2 -2 -2z'},svg);
+  }
  }
  svgNode('path',{class:'ticks',d:ticks},svg);
  svgNode('path',{class:'major',d:major},svg);
@@ -604,7 +692,9 @@ function quickReadout(target,group){
   if(issue){value.className='metric-issue';value.textContent+=' !';value.setAttribute('aria-label',row.value+' '+row.tone);}
   entry.append(key,value);dl.append(entry);
  }
- box.append(title,dl);
+ const id=document.createElement('div');id.className='module-id';id.setAttribute('aria-hidden','true');
+ const role=document.createElement('span'),index=document.createElement('span');role.textContent='Compute / Storage';index.textContent='01';
+ id.append(role,index);box.append(id,title,dl);
 }
 function healthGroup(title,status,readings,storage=[]){
  const rows=[{label:'Status',value:status.text,tone:status.tone}];
@@ -656,7 +746,7 @@ function paintHealth(){
  const nextKeys=new Set(faults.map(row=>JSON.stringify([row.group,row.label,row.tone])));
  if([...nextKeys].some(key=>!rackFaultKeys.has(key)))ring(false);
  rackFaultKeys=nextKeys;
- const gauge=el('health-gauge');
+ const gauge=el('health-gauge');gauge.dataset.band=tone;
  gauge.setAttribute('aria-label',label+(score===null?'':' · '+score+' out of 100'));
  el('health-score').textContent=score??'—';
  el('health-state').textContent=label;
