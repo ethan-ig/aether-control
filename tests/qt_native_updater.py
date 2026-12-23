@@ -19,7 +19,32 @@ script = r"""(async()=>{
  const close=()=>el('update-close').click();
  try{
   assert(innerWidth===800&&innerHeight===480,'viewport');
+  assert(await until(()=>el('health-state').textContent==='Critical'),'a 96% media volume beats normal CPU, RAM and boot disk');
+  assert(el('health-score').textContent==='30'&&document.documentElement.scrollHeight<=innerHeight,'hero fits');
+  el('health-open').click();assert(!el('health-details').hidden&&el('health-readings').textContent.includes('96.0% used'),'details name real reading');
+  assert(document.documentElement.scrollHeight<=innerHeight,'details fit');
+  el('health-back').click();
+  console.log('AETHER_HEALTH_PREVIEW');
+  await new Promise(r=>setTimeout(r,500));
+  const good=snapshot;
+  snapshot={...good,overworld:{state:'unconfigured'}};paintHealth();
+  assert(el('health-score').textContent==='—','missing Proxmox does not look healthy');
+  snapshot=null;monitorFailed=true;paintHealth();
+  assert(el('health-state').textContent==='Critical','lost Pi has no stale readings');
+  let rings=0;const originalRing=ring;ring=()=>{rings++};
+  snapshot=good;monitorFailed=false;paintHealth();paintHealth();
+  assert(rings===1,'new rack fault rings once, not on every repaint');
+  setFault('update-check',true);setFault('update-check',true);
+  assert(rings===2,'a distinct error rings once');
+  setFault('update-check',false);setFault('update-check',true);
+  assert(rings===3,'a resolved then recurring problem can ring again');
+  setFault('update-check',false);ring=originalRing;
   document.querySelector('nav [data-page=system]').click();
+  el('audio-open').click();
+  assert(!el('audio-dialog').hidden&&el('audio-message').textContent.includes('Built-in'),'sound options');
+  el('bell-mute').click();assert(el('bell-mute').getAttribute('aria-pressed')==='true','mute persists');
+  el('audio-close').click();
+  assert(document.documentElement.scrollHeight<=innerHeight,'System fits');
   assert(!el('updater-link').hidden,'native button visible');
   el('updater-link').click();
   assert(await until(()=>!el('update-install').hidden),'update and rollback discovered');
@@ -45,6 +70,8 @@ def loaded(ok):
     if not ok:
         return slicer.app.exit(2)
     w.evalJS(script)
+    if os.getenv("AETHER_HEALTH_CAPTURE"):
+        qt.QTimer.singleShot(320, lambda: w.grab().save(os.environ["AETHER_HEALTH_CAPTURE"]))
     qt.QTimer.singleShot(5500, lambda:slicer.app.exit(0))
 
 w.connect("loadFinished(bool)", loaded)

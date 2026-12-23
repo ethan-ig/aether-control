@@ -16,8 +16,32 @@ and System.
   No copy or new key is needed. Server Rack and Aether are read-only.
   TV and Setup require confirmation. If an outlet change is unconfirmed,
   refresh the state instead of retrying blindly.
-- Rack, Minecraft, and USB controls are simulated. The standalone HTML can
-  be opened offline; it does not call Govee or the updater.
+- **Rack** opens to the purple overall health gauge. **View health
+  details** shows the Pi and Overworld status, CPU, memory, boot disk and
+  selected Proxmox storages. The worst check sets the health band; missing
+  data does not count as healthy. Disk warning/critical: 85%/95%.
+  CPU and memory warning/critical: 90%/98%. These are snapshots, not
+  forecasts. Minecraft and USB controls are still simulated.
+- **System → Alert sounds → Enable / test** verifies the kiosk audio
+  output. New faults ring the bell without replaying on every poll.
+  **Load clip** stores a local audio file (MP3/WAV/OGG, up to 1 MB and
+  12 seconds) only in that browser. The bundled sound is an original
+  two-strike bell; the [Cloister Bell reference](https://www.youtube.com/watch?v=JK2KGTygynU)
+  is not bundled or streamed. Mute can be toggled independently.
+- The standalone HTML uses demo data, not the local APIs.
+
+### Enable Overworld telemetry
+The Pi reports its own metrics automatically. Once Proxmox is online, add
+`AETHER_PVE_URL` (HTTPS, normally port 8006), `AETHER_PVE_NODE`, and
+`AETHER_PVE_TOKEN` in the Pi checkout's existing `.env`. The token should
+have read-only audit privileges (`Sys.Audit` for the monitored node,
+`Datastore.Audit` for the selected storages); do not grant power or write
+access. Use a hostname matching the TLS certificate and, if needed, set
+`AETHER_PVE_CA` to the cluster CA PEM on the Pi. Set
+`AETHER_PVE_STORAGES` to a space-separated list of storage IDs you expect
+online; exclude dormant backup volumes. Restart the panel service after
+editing the configuration. Without it the gauge says telemetry is missing,
+not that Overworld is healthy.
 
 For first-time setup, clone the repo into `~/aether-control`, copy
 `.env.example` to `.env` and configure it on the Pi, then run `./install.sh`.

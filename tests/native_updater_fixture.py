@@ -23,6 +23,13 @@ def rollback():
 app.view_functions["update_status"] = status
 app.view_functions["update_install"] = install
 app.view_functions["update_rollback"] = rollback
+def rack_health():
+    return jsonify(ok=True, controller={"cpu": 14, "memory": 34, "disk": 28},
+                   overworld={"state": "online", "cpu": 24, "memory": 52, "disk": 61,
+                              "storage": [{"name": "Media volume", "used": 96}]},
+                   events=[])
+
+app.view_functions["v2_rack_health"] = rack_health
 app.add_url_rule("/fixture-calls", view_func=lambda: jsonify(calls))
 server = make_server("127.0.0.1", 0, app)
 print(f"http://127.0.0.1:{server.server_port}/", flush=True)

@@ -15,10 +15,11 @@ from flask import Flask, jsonify, redirect, request, send_from_directory
 
 from db import EventLog
 from govee import GoveeClient, GoveeError
+from rack_health import overworld_snapshot
 
 load_dotenv()
 
-APP_VERSION = "2.0-preview.3"
+APP_VERSION = "2.0-preview.4"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 PREVIOUS_HEAD_FILE = os.path.join(DATA_DIR, "previous-update-head")
@@ -444,6 +445,23 @@ def _v2_local_request():
         return urlsplit("//" + request.host).hostname in {"127.0.0.1", "::1", "localhost"}
     except ValueError:
         return False
+
+
+@app.get("/api/v2/rack-health")
+def v2_rack_health():
+    if not _v2_local_request():
+        return jsonify({"ok": False}), 403
+    # Return only the readings the panel needs; never send config or secrets.
+    system = _system_payload()
+    result = jsonify({
+        "ok": True,
+        "controller": {key: system.get(key) for key in ("cpu", "memory", "disk")},
+        "overworld": overworld_snapshot(),
+        "events": [{key: row[key] for key in ("id", "level", "source", "message")}
+                   for row in log.recent(100)],
+    })
+    result.headers["Cache-Control"] = "no-store"
+    return result
 
 
 def _v2_switch_writable(key):

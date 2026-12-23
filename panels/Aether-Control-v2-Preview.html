@@ -2,17 +2,17 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; connect-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; connect-src 'self'; style-src 'unsafe-inline'; media-src data:; base-uri 'none'; form-action 'none'">
 <title>Aether Control v2</title>
 <style>
-:root{color-scheme:dark;--bg:#0e141b;--panel:#171f29;--line:#293749;--fg:#f0f5fc;--muted:#adbacc;--ice:#83c9ff;--good:#75dbbf;--warn:#ffcc8c;font:15px system-ui,Arial,sans-serif}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg)}h1,h2,h3,p{margin:0}button{font:inherit;color:inherit;cursor:pointer;background:#223143;border:1px solid #38506a;border-radius:10px;min-height:48px;min-width:48px;padding:6px 12px;font-weight:650}button:disabled{cursor:default;opacity:.48}button:focus-visible,.update-link:focus-visible{outline:2px solid var(--ice);outline-offset:2px}[hidden]{display:none!important}
+:root{color-scheme:dark;--bg:#10091d;--panel:#211333;--line:#3b2558;--fg:#f5eeff;--muted:#c6b5db;--ice:#d5a7ff;--good:#75dbbf;--warn:#ffcc8c;font:15px system-ui,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg)}h1,h2,h3,p{margin:0}button{font:inherit;color:inherit;cursor:pointer;background:#2f1b47;border:1px solid #624184;border-radius:10px;min-height:48px;min-width:48px;padding:6px 12px;font-weight:650}button:disabled{cursor:default;opacity:.48}button:focus-visible,.update-link:focus-visible{outline:2px solid var(--ice);outline-offset:2px}[hidden]{display:none!important}
 .shell{display:grid;grid-template-columns:147px minmax(0,1fr);min-height:100vh;max-width:1240px;margin:auto}
-aside{background:#121923;border-right:1px solid var(--line);padding:15px 10px;display:flex;flex-direction:column}.brand{padding:3px 7px 15px;display:flex;align-items:center}.mark{font-size:22px;font-weight:800;color:var(--ice);margin-right:8px}.brand-name{font-weight:750}.brand p{font-size:11px;color:var(--muted)}nav button{display:block;width:100%;text-align:left;border-color:transparent;background:transparent;margin-bottom:4px;color:var(--muted)}nav button[aria-current=page]{color:var(--ice);background:#1c2e41;border-color:#314e6b}.aside-note{margin:auto 7px 5px;color:var(--muted);font-size:12px}
+aside{background:#170f29;border-right:1px solid var(--line);padding:15px 10px;display:flex;flex-direction:column}.brand{padding:3px 7px 15px;display:flex;align-items:center}.mark{font-size:22px;font-weight:800;color:var(--ice);margin-right:8px}.brand-name{font-weight:750}.brand p{font-size:11px;color:var(--muted)}nav button{display:block;width:100%;text-align:left;border-color:transparent;background:transparent;margin-bottom:4px;color:var(--muted)}nav button[aria-current=page]{color:var(--ice);background:#342050;border-color:#69448e}.aside-note{margin:auto 7px 5px;color:var(--muted);font-size:12px}
 main{padding:15px 17px 10px;min-width:0}header,.top,.line,.action{display:flex;justify-content:space-between;align-items:center}header{margin-bottom:12px;min-height:54px}.kicker{color:var(--ice);font-size:10px;letter-spacing:.16em;font-weight:750;text-transform:uppercase}h1{margin-top:3px;font-size:30px;line-height:1.08}.badge,.status{border:1px solid var(--line);border-radius:20px;padding:5px 9px;font-size:11px;font-weight:750;white-space:nowrap}.badge{color:var(--warn);border-color:#594733}.status{color:var(--muted)}.status[data-tone=good]{color:var(--good);background:#14302e;border-color:#285047}.status[data-tone=warn]{color:var(--warn);background:#322921;border-color:#54402d}.subtle{color:var(--muted);font-size:13px;line-height:1.25}.columns{display:grid;grid-template-columns:1.08fr .92fr;column-gap:10px}.card{background:var(--panel);border:1px solid var(--line);padding:11px;border-radius:12px;min-width:0}.card+.card.stack{margin-top:8px}h2{font-size:17px}h3{font-size:14px}.line{min-height:44px;border-bottom:1px solid var(--line);padding:4px 0}.line:last-child{border-bottom:0}.line .subtle{margin-top:2px}.rack .line:first-of-type{margin-top:4px}.rack h2{margin-bottom:3px}
-.hero .subtle{margin:7px 0}.hero button{width:100%;margin-top:4px;background:#a3d6ff;color:#172635;border-color:#a3d6ff}.tape{margin-top:9px;padding:8px 11px;min-height:39px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}.tape strong{color:var(--fg);margin-right:5px}
+.hero .subtle{margin:7px 0}.hero button{width:100%;margin-top:4px;background:#c999ff;color:#211031;border-color:#c999ff}.tape{margin-top:7px;padding:6px 11px;min-height:32px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}.tape strong{color:var(--fg);margin-right:5px}
 .page[hidden]{display:none}.services .line{padding:5px 7px;min-height:44px}.service-card{margin-bottom:7px;padding:9px 11px}.service-card .subtle{margin-top:3px}.service-card button{margin-left:7px}.buttons{display:flex;align-items:center}.buttons button+button{margin-left:6px}.grow{flex:1}.confirm{margin-top:8px;border-color:#795835}.confirm .subtle{margin:3px 0 6px}
-.events{list-style:none;margin:0;padding:0}.events li{display:flex;align-items:center;min-height:42px;padding:5px 0;border-bottom:1px solid var(--line)}.events li:last-child{border-bottom:0}.events time{color:var(--muted);margin-right:12px;min-width:65px}.events p{font-size:14px}.system .line{min-height:51px;padding:1px 0}.system .card{margin-bottom:6px;padding:8px 11px}.system button,.update-link{margin-left:8px}.update-link{display:inline-flex;align-items:center;min-height:48px;padding:6px 12px;border:1px solid #38506a;border-radius:10px;background:#223143;color:inherit;text-decoration:none;font-weight:650;white-space:nowrap}.system .subtle{margin-top:3px}
+.events{list-style:none;margin:0;padding:0}.events li{display:flex;align-items:center;min-height:42px;padding:5px 0;border-bottom:1px solid var(--line)}.events li:last-child{border-bottom:0}.events time{color:var(--muted);margin-right:12px;min-width:65px}.events p{font-size:14px}.system .line{min-height:51px;padding:1px 0}.system .card{margin-bottom:6px;padding:8px 11px}.system button,.update-link{margin-left:8px}.update-link{display:inline-flex;align-items:center;min-height:48px;padding:6px 12px;border:1px solid #624184;border-radius:10px;background:#2f1b47;color:inherit;text-decoration:none;font-weight:650;white-space:nowrap}.system .subtle{margin-top:3px}
 @media(max-width:650px){.shell{grid-template-columns:1fr}aside{padding:5px;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line)}.brand,.aside-note{display:none}nav{display:grid;grid-template-columns:repeat(4,1fr)}nav button{margin:0;text-align:center;padding:4px}main{padding:10px}.columns{grid-template-columns:1fr;row-gap:8px}}
 
 /* The original panel’s left/right flow, with a modern horizontal bar. */
@@ -30,7 +30,7 @@ main{padding:9px 17px 6px}header{min-height:47px;margin-bottom:7px}h1{font-size:
 @media(prefers-reduced-motion:reduce){.page.slide-next,.page.slide-prev{animation:none}}
 .outlets .line{min-height:51px}.outlets .status{margin:0 9px}.outlets button{min-width:92px}
 .switch-heading .subtle{margin-top:3px}.switch-heading button{margin-left:8px}
-.switch-confirm,.services .confirm{position:fixed;top:0;right:0;bottom:0;left:0;background:#080c13c9;display:grid;place-items:center;z-index:5;padding:14px}
+.switch-confirm,.services .confirm{position:fixed;top:0;right:0;bottom:0;left:0;background:#0d061acf;display:grid;place-items:center;z-index:5;padding:14px}
 .switch-confirm .card,.services .confirm .card{width:100%;max-width:580px;border-color:#795835}
 .switch-confirm .subtle{margin:5px 0 9px}
 .services .confirm{border:0;padding:14px;border-radius:0}
@@ -40,7 +40,15 @@ main{padding:9px 17px 6px}header{min-height:47px;margin-bottom:7px}h1{font-size:
 #update-changes{margin:5px 0 9px;padding-left:24px;max-height:100px;overflow-y:auto;touch-action:pan-y;overflow-wrap:anywhere}
 #update-changes:empty{display:none}
 #update-changes li{padding:4px 0}
-#update-install,#update-apply{background:#a3d6ff;color:#172635;border-color:#a3d6ff}
+#update-install,#update-apply{background:#c999ff;color:#211031;border-color:#c999ff}
+
+.health-console{min-height:300px;display:grid;justify-items:center;align-content:center;text-align:center;padding:10px 12px 10px;background:radial-gradient(ellipse at 50% 27%,#3c205e 0,transparent 61%),var(--panel);border-color:#543776;gap:7px}
+.health-console h2{font-size:18px;letter-spacing:.03em}.gauge{position:relative;width:min(100%,332px);height:160px;color:var(--ice)}.gauge svg{width:100%;height:100%;display:block;overflow:visible}.gauge path{fill:none;stroke-width:12;stroke-linecap:round}.gauge-track{stroke:#593d73}.gauge-fill{stroke:currentColor;transition:stroke-dasharray .35s ease}
+.gauge[data-tone=healthy]{color:#a4f1d3}.gauge[data-tone=warning]{color:#ffd195}.gauge[data-tone=critical]{color:#ffa9bd}.gauge[data-tone=unknown]{color:#cfb5e8}
+.gauge-label{position:absolute;top:69px;left:0;right:0;display:grid;justify-items:center}.gauge-label strong{font-size:53px;line-height:1;font-variant-numeric:tabular-nums}.gauge-label span{font-size:13px;font-weight:700;margin-top:5px}.health-console button{background:#c999ff;color:#211031;border-color:#c999ff;padding-inline:20px}.health-console .subtle{max-width:580px}
+.health-details{min-height:308px}.health-details .top{gap:12px}.health-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px;max-height:242px;overflow:auto}.health-grid h3{color:var(--ice);margin-bottom:2px}.health-grid dl{margin:0}.health-grid dt{min-width:0;overflow-wrap:anywhere}.health-grid dd{margin-left:8px;text-align:right;font-variant-numeric:tabular-nums}.health-grid .line{min-height:34px}.metric-warning{color:#ffd195}.metric-critical{color:#ffa9bd}.health-grid .line:last-child{border-bottom:1px solid var(--line)}
+#audio-dialog .card{max-width:520px;border-color:var(--line)}#audio-dialog .subtle{margin:9px 0}#bell-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.audio-actions{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:520px){.health-grid{grid-template-columns:1fr}}
 </style></head>
 <body>
 <div class="shell">
@@ -51,18 +59,20 @@ main{padding:9px 17px 6px}header{min-height:47px;margin-bottom:7px}h1{font-size:
 <main>
 <header><div><p class="kicker" id="section-label">Operations / Rack</p><h1 id="title">Rack overview</h1></div><span class="badge" id="mode-badge">OFFLINE DEMO</span></header>
 <section id="rack" class="page">
-<div class="columns">
- <div class="card rack"><h2>Devices</h2>
-  <div class="line"><div><h3>Overworld</h3><p class="subtle">Compute and storage</p></div><span id="host" class="status"></span></div>
-  <div class="line"><div><h3>Aether</h3><p class="subtle">Mac mini · iMessage bridge</p></div><span class="status" data-tone="good">Online*</span></div>
-  <div class="line"><div><h3>Raspberry Pi</h3><p class="subtle">Rack touchscreen</p></div><span class="status" data-tone="good">Online*</span></div>
-  <div class="line"><div><h3>ESP32 switchboard</h3><p class="subtle">USB control input</p></div><span id="usb" class="status"></span></div>
+<div class="card health-console" id="health-home">
+ <p class="kicker">Overworld operations</p><h2>Overall rack health</h2>
+ <div class="gauge" id="health-gauge" data-tone="unknown" role="img" aria-label="Rack health unknown">
+  <svg viewBox="0 0 332 176" aria-hidden="true"><path class="gauge-track" d="M30 153 A136 136 0 0 1 302 153"/><path class="gauge-fill" id="gauge-arc" pathLength="100" stroke-dasharray="0 100" visibility="hidden" d="M30 153 A136 136 0 0 1 302 153"/></svg>
+  <div class="gauge-label"><strong id="health-score">—</strong><span id="health-state">Checking</span></div>
  </div>
- <div>
- <div class="card hero"><p class="kicker">Featured service</p><div class="top"><h2>Minecraft</h2><span class="status" id="world-hero"></span></div><p class="subtle" id="world-detail"></p><button type="button" data-page="services">Open service controls</button></div>
- <div class="card stack"><p class="kicker">Rack signals</p><div class="line"><h3>Controller link</h3><span class="status" id="rack-link"></span></div><p class="subtle">*Demo state, not a hardware reading.</p></div>
- </div>
-</div></section>
+ <p class="subtle" id="health-summary" role="status">Waiting for rack readings.</p>
+ <button id="health-open">View health details</button>
+</div>
+<div class="card health-details" id="health-details" hidden>
+ <div class="top"><div><p class="kicker">Rack diagnostics</p><h2>Server &amp; resource status</h2></div><button id="health-back">Back to gauge</button></div>
+ <div class="health-grid" id="health-readings"></div>
+</div>
+</section>
 <section id="services" class="page services" hidden>
 <div class="card service-card"><div class="top"><div class="grow"><h2>Minecraft</h2><p class="subtle" id="mc"></p></div><div class="buttons"><button id="start">Start VM</button><button id="request-stop">Shut down</button></div></div>
 <div class="line"><h3>Join Aether</h3><span class="status" id="join"></span></div></div>
@@ -87,11 +97,19 @@ main{padding:9px 17px 6px}header{min-height:47px;margin-bottom:7px}h1{font-size:
 <div class="line"><div><h3>USB switchboard</h3><p class="subtle">Simulate a missing switchboard.</p></div><button id="usb-control"></button></div>
 <div class="line"><div><h3>Join Aether</h3><p class="subtle">Test tunnel loss without stopping the world.</p></div><button id="tunnel"></button></div></div>
 <div class="card"><div class="top"><div><h2>Panel settings</h2><p class="subtle" id="update-hint">Rotation affects this panel only.</p></div><div class="buttons">
-<button id="flip-display" type="button">Rotate 180°</button><button id="updater-link" type="button" hidden>Software updates</button>
+<button id="audio-open" type="button">Alert sounds</button><button id="flip-display" type="button">Rotate 180°</button><button id="updater-link" type="button" hidden>Software updates</button>
 </div></div></div>
 </section>
 <footer class="tape" aria-live="polite"><strong>Latest</strong><span id="latest"></span></footer>
 </main>
+<div id="audio-dialog" class="switch-confirm" role="dialog" aria-modal="true" aria-labelledby="audio-heading" hidden>
+ <div class="card">
+  <div class="top"><h2 id="audio-heading">Cloister Bell alerts</h2><button type="button" id="audio-close">Close</button></div>
+  <p class="subtle" id="audio-message" role="status">Tap Enable sound once to let the browser play alerts.</p>
+  <input id="bell-file" tabindex="-1" aria-hidden="true" type="file" accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,.mp3,.wav,.ogg,.m4a">
+  <div class="audio-actions"><button type="button" id="bell-test">Enable / test</button><button type="button" id="bell-mute" aria-pressed="false">Mute</button><button type="button" id="bell-import">Load clip</button><button type="button" id="bell-default" hidden>Use built-in</button></div>
+ </div>
+</div>
 <div id="update-dialog" class="switch-confirm updater" role="dialog" aria-modal="true" aria-labelledby="update-title" hidden>
  <div class="card">
   <div class="top"><div><p class="kicker">Aether Control</p><h2 id="update-title">Software updates</h2></div>
@@ -119,12 +137,13 @@ const state={link:'fresh', usb:true, vm:'Off', world:'Offline', join:false, conf
 const pages=Object.keys(titles);let currentPage='rack';
 function step(direction){const next=pages[pages.indexOf(currentPage)+direction];if(next)show(next)}
 function show(page){
- if(!pages.includes(page)||!el('update-dialog').hidden)return;
+ if(!pages.includes(page)||!el('update-dialog').hidden||!el('audio-dialog').hidden)return;
  const direction=pages.indexOf(page)-pages.indexOf(currentPage);
  currentPage=page;
- el('mode-badge').textContent=page==='switches'&&switchLive?'LIVE SWITCHES':'OFFLINE DEMO';
+ el('mode-badge').textContent=switchLive&&page==='rack'?'RACK MONITOR':page==='switches'&&switchLive?'LIVE SWITCHES':switchLive&&page==='activity'?'EVENT LOG':'OFFLINE DEMO';
  if(page!=='switches')closeSwitchDialog(false);
  if(page!=='services')state.confirming=false;
+ if(page!=='rack'){el('health-home').hidden=false;el('health-details').hidden=true;}
  for(const key of Object.keys(titles))el(key).hidden=key!==page;
  for(const tab of document.querySelectorAll('nav button')){if(tab.dataset.page===page)tab.setAttribute('aria-current','page');else tab.removeAttribute('aria-current')}
  el('title').textContent=titles[page];el('section-label').textContent='Operations / '+page;
@@ -142,11 +161,6 @@ function event(message){
 function status(id,label,tone){const node=el(id);node.textContent=label;node.dataset.tone=tone||'idle'}
 function render(){
  const fresh=state.link==='fresh', ready=state.world==='Ready';
- status('host',fresh?'Online*':state.link==='checking'?'Checking':'Unknown',fresh?'good':'warn');
- status('rack-link',fresh?'Fresh':state.link==='checking'?'Checking':'Disconnected',fresh?'good':'warn');
- status('usb',state.usb?'Connected*':'Disconnected',state.usb?'good':'warn');
- status('world-hero',fresh?state.world:'Unknown',fresh&&ready?'good':!fresh?'warn':'idle');
- el('world-detail').textContent=fresh?'VM '+state.vm.toLowerCase()+' · '+(state.join?'Join link ready':ready?'Join link unavailable':'Join link pending'):'No fresh status. Service controls locked.';
  el('mc').textContent=fresh?'VM: '+state.vm+' · World: '+state.world:'Status unknown · waiting for rack';
  status('join',!fresh?'Unknown':state.join?'Ready*':ready?'Tunnel unavailable':'Waiting for world',fresh&&state.join?'good':ready||!fresh?'warn':'idle');
  el('start').disabled=!fresh||state.vm!=='Off';
@@ -158,7 +172,8 @@ function render(){
  el('tunnel').disabled=!fresh||!ready;
  el('latest').textContent=state.events.length?state.events[0].message:'';
  const list=el('event-list');list.textContent='';
- for(const item of state.events){
+ paintHealth();
+ for(const item of [...state.events,...serverEvents].slice(0,6)){
    const li=document.createElement('li'), time=document.createElement('time'), p=document.createElement('p');
    time.textContent=item.time;p.textContent=item.message;li.append(time,p);list.appendChild(li);
  }
@@ -235,8 +250,8 @@ async function refreshSwitches(){
  try{
   const reply=await fetch('/api/v2/switches',{cache:'no-store'});
   const body=await reply.json();if(!reply.ok||!body.ok)throw Error(body.error||'Switch status unavailable.');
-  switchRows=body.switches;switchReadAt=Date.now();switchNotice='State reported by Govee.';
- }catch(error){switchRows=switchRows.map(row=>({...row,on:null}));switchNotice=error.message||'Switch status unavailable.'}
+  switchRows=body.switches;setFault('govee-read',switchRows.some(row=>row.on===null));switchReadAt=Date.now();switchNotice='State reported by Govee.';
+ }catch(error){setFault('govee-read',true);switchRows=switchRows.map(row=>({...row,on:null}));switchNotice=error.message||'Switch status unavailable.'}
  finally{switchBusy=false;drawSwitches()}
 }
 el('refresh-switches').onclick=refreshSwitches;
@@ -254,13 +269,13 @@ el('switch-apply').onclick=async()=>{
   const reply=await fetch('/api/v2/switches/'+encodeURIComponent(action.id),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({previous:action.on,on})});
   const body=await reply.json();if(!reply.ok||!body.ok)throw Error(body.error||'Switch state unconfirmed. Refresh to check.');
   switchRows=switchRows.map(row=>row.id===action.id?{...body.switch,on:body.confirmed?body.switch.on:null}:row);
-  switchNotice=body.confirmed?action.name+' confirmed '+(on?'on.':'off.'):'Switch state unconfirmed. Refresh to check.';
- }catch(error){switchRows=switchRows.map(row=>row.id===action.id?{...row,on:null}:row);switchNotice=error.message||'Switch state unconfirmed. Refresh to check.'}
+  setFault('govee-write',!body.confirmed);switchNotice=body.confirmed?action.name+' confirmed '+(on?'on.':'off.'):'Switch state unconfirmed. Refresh to check.';
+ }catch(error){setFault('govee-write',true);switchRows=switchRows.map(row=>row.id===action.id?{...row,on:null}:row);switchNotice=error.message||'Switch state unconfirmed. Refresh to check.'}
  finally{switchBusy=false;drawSwitches();event(switchNotice)}
 };
 el('prev-view').onclick=()=>step(-1);el('next-view').onclick=()=>step(1);
 document.addEventListener('keydown',e=>{
- if(!el('switch-confirm').hidden||!el('confirm').hidden||!el('update-dialog').hidden)return;
+ if(modalOpen())return;
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
 });
 const rotationKey='aether-panel-flipped-v1';
@@ -279,7 +294,7 @@ applyFlip();
 
 let swipe=null, blockClickUntil=0;
 const gestureSurface=document.querySelector('.shell');
-const modalOpen=()=>!el('switch-confirm').hidden||!el('confirm').hidden||!el('update-dialog').hidden;
+const modalOpen=()=>!el('switch-confirm').hidden||!el('confirm').hidden||!el('update-dialog').hidden||!el('audio-dialog').hidden;
 gestureSurface.addEventListener('pointerdown',e=>{
  blockClickUntil=0;
  if(!e.isPrimary||e.button!==0||modalOpen()){swipe=null;return}
@@ -323,6 +338,7 @@ function renderUpdater(){
 }
 async function checkForUpdates(){
  if(!switchLive||updateBusy||waitingForReboot)return;
+ setFault('update-check',false);
  updateState=null;updateIntent=null;const sequence=++updateSequence;
  updateMessage('Checking GitHub…');renderUpdater();el('update-refresh').disabled=true;
  try{
@@ -332,7 +348,7 @@ async function checkForUpdates(){
   if(!reply.ok||!data.ok)throw Error(data.error||'Could not check for updates.');
   updateState=data;
   updateMessage(data.dirty?'Local changes prevent install or rollback.':data.available?'An update is available. Installing it reboots the Pi.':'You’re up to date.');
- }catch(error){if(sequence===updateSequence)updateMessage(error.message||'Could not check for updates.')}
+ }catch(error){if(sequence===updateSequence){setFault('update-check',true);updateMessage(error.message||'Could not check for updates.')}}
  finally{if(sequence===updateSequence)renderUpdater()}
 }
 function openUpdater(){
@@ -359,14 +375,14 @@ el('update-rollback').onclick=()=>prepareUpdate('rollback');
 el('update-cancel').onclick=()=>{updateIntent=null;updateMessage('No changes made.');renderUpdater();el('update-close').focus()};
 el('update-apply').onclick=async()=>{
  if(!switchLive||updateBusy||!updateIntent)return;
- const intent=updateIntent;updateBusy=true;renderUpdater();updateMessage(intent==='install'?'Installing update…':'Rolling back…');
+ const intent=updateIntent;setFault('update-action',false);updateBusy=true;renderUpdater();updateMessage(intent==='install'?'Installing update…':'Rolling back…');
  try{
   const reply=await fetch('/api/update/'+intent,{method:'POST',cache:'no-store'});
   const data=await reply.json();
   if(!reply.ok||!data.ok)throw Error(data.error||'The updater could not complete the request.');
   updateState=null;waitingForReboot=Boolean(data.reboot_scheduled);
   updateMessage(waitingForReboot?'Done. The Pi will reboot shortly.':'No reboot was needed. Check again for the current version.');
- }catch(error){updateState=null;updateMessage((error.message||'Update result unknown.')+' Check again before retrying.')}
+ }catch(error){setFault('update-action',true);updateState=null;updateMessage((error.message||'Update result unknown.')+' Check again before retrying.')}
  finally{updateBusy=false;updateIntent=null;renderUpdater()}
 };
 document.addEventListener('keydown',event=>{
@@ -379,7 +395,216 @@ document.addEventListener('keydown',event=>{
  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}
 });
+// The overall gauge follows the worst reading, not an average. Unknown is never green.
+let snapshot=null, monitorFailed=false, serverEvents=[], seenEventId=null;
+const monitored=Object.create(null);
+let audioContext, bellOutput, lastRing=-Infinity, customBell=null, rackFaultKeys=new Set();
+const getPref=key=>{try{return localStorage.getItem(key)}catch(_){return null}};
+const setPref=(key,value)=>{try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);return true}catch(_){return false}};
+const clipKey='aether-cloister-clip-v1', muteKey='aether-cloister-muted-v1';
+let muted=getPref(muteKey)==='1';
+function setFault(key,active){
+ if(active&&!monitored[key])ring(false);
+ monitored[key]=Boolean(active);
+ if(el('health-gauge'))paintHealth();
+}
+async function unlockBell(){
+ if(!audioContext){
+  const Context=window.AudioContext||window.webkitAudioContext;
+  if(!Context)throw Error('Audio is not supported in this browser.');
+  audioContext=new Context();
+  bellOutput=audioContext.createGain();bellOutput.gain.value=muted?0:0.65;
+  bellOutput.connect(audioContext.destination);
+ }
+ if(audioContext.state!=='running')await audioContext.resume();
+}
+function builtInBell(){
+ const partials=[[147,.34,1.3],[218,.23,.9],[307,.18,1.55],[421,.11,.45],[596,.06,.31],[813,.037,.20],[1089,.019,.13]];
+ for(const strike of [0,.82]){
+  for(const [frequency,volume,decay] of partials){
+   const start=audioContext.currentTime+.015+strike;
+   const tone=audioContext.createOscillator(), envelope=audioContext.createGain();
+   tone.frequency.value=frequency;
+   envelope.gain.setValueAtTime(.0001,start);
+   envelope.gain.exponentialRampToValueAtTime(volume,start+.009);
+   envelope.gain.exponentialRampToValueAtTime(.0001,start+decay);
+   tone.connect(envelope);envelope.connect(bellOutput);tone.start(start);tone.stop(start+decay+.01);
+  }
+ }
+}
+async function decodeBell(data){
+ const bytes=Uint8Array.from(atob(data),char=>char.charCodeAt(0));
+ const clip=await audioContext.decodeAudioData(bytes.buffer);
+ if(clip.duration>12)throw Error('Choose a clip 12 seconds or shorter.');
+ return clip;
+}
+async function ring(test){
+ if(!audioContext||audioContext.state!=='running'||muted)return false;
+ if(!test&&performance.now()-lastRing<3000)return false;
+ lastRing=performance.now();
+ const saved=getPref(clipKey);
+ if(saved&&!customBell){
+  try{customBell=await decodeBell(saved)}catch(_){setPref(clipKey,null)}
+ }
+ if(customBell){
+  const source=audioContext.createBufferSource();
+  source.buffer=customBell;source.connect(bellOutput);source.start();
+ } else builtInBell();
+ return true;
+}
+function audioSettings(){
+ el('bell-mute').textContent=muted?'Unmute':'Mute';
+ el('bell-mute').setAttribute('aria-pressed',String(muted));
+ el('bell-default').hidden=!customBell&&!getPref(clipKey);
+ el('audio-message').textContent=(customBell||getPref(clipKey)?'Local clip loaded.':'Built-in two-strike bell selected.')+
+  (muted?' Alerts are muted.':audioContext?.state==='running'?' Sound enabled.':' Tap Enable / test to activate sound.');
+}
+el('audio-open').onclick=()=>{audioSettings();el('audio-dialog').hidden=false;el('audio-close').focus()};
+function closeAudio(){el('audio-dialog').hidden=true;el('audio-open').focus()}
+el('audio-close').onclick=closeAudio;
+document.addEventListener('keydown',e=>{
+ if(el('audio-dialog').hidden)return;
+ if(e.key==='Escape'){e.preventDefault();closeAudio();return}
+ if(e.key!=='Tab')return;
+ const buttons=[...el('audio-dialog').querySelectorAll('button')].filter(button=>!button.hidden);
+ if(e.shiftKey&&document.activeElement===buttons[0]){e.preventDefault();buttons[buttons.length-1].focus()}
+ else if(!e.shiftKey&&document.activeElement===buttons[buttons.length-1]){e.preventDefault();buttons[0].focus()}
+});
+el('bell-test').onclick=async()=>{
+ try{await unlockBell();await ring(true);audioSettings()}
+ catch(_){el('audio-message').textContent='Could not start audio. Check the browser and Pi audio output.'}
+};
+el('bell-mute').onclick=async()=>{
+ muted=!muted;setPref(muteKey,muted?'1':'0');
+ if(bellOutput)bellOutput.gain.value=muted?0:.65;
+ if(!muted)try{await unlockBell()}catch(_){}
+ audioSettings();
+};
+el('bell-import').onclick=()=>{
+ // Start the audio context while still inside a real gesture.
+ unlockBell().catch(()=>{});el('bell-file').click();
+};
+el('bell-default').onclick=()=>{customBell=null;setPref(clipKey,null);audioSettings();el('bell-test').focus()};
+el('bell-file').onchange=async()=>{
+ const file=el('bell-file').files[0];el('bell-file').value='';
+ if(!file)return;
+ if(file.size>1024*1024){el('audio-message').textContent='Choose a clip under 1 MB.';return}
+ try{
+  await unlockBell();
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  let raw='';for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  const saved=btoa(raw);const decoded=await decodeBell(saved);
+  if(!setPref(clipKey,saved)){el('audio-message').textContent='This browser could not save the clip. The previous sound is unchanged.';return}
+  customBell=decoded;audioSettings();await ring(true);
+ }catch(_){el('audio-message').textContent='Could not load that sound. Use a short MP3, WAV or OGG (12 seconds max).'}
+};
+function armOnUse(e){
+ if(!e.isTrusted||muted||audioContext?.state==='running')return;
+ unlockBell().catch(()=>{});
+}
+document.addEventListener('click',armOnUse,{capture:true});
+document.addEventListener('keydown',armOnUse,{capture:true});
+window.addEventListener('error',()=>setFault('panel-error',true));
+window.addEventListener('unhandledrejection',()=>setFault('panel-promise',true));
+
+const severity={healthy:0,unknown:1,warning:2,critical:3};
+const validPercent=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=100;
+function healthGroup(title,status,readings,storage=[]){
+ const rows=[{label:'Status',value:status.text,tone:status.tone}];
+ if(readings){
+  for(const [label,metric] of [['CPU','cpu'],['Memory','memory'],['Boot disk','disk'],...storage.map(x=>[x.name,x])]){
+   const disk=typeof metric==='object'||metric==='disk';
+   const value=typeof metric==='object'?metric.used:readings[metric];
+   const tone=!validPercent(value)?'unknown':value>=(disk?95:98)?'critical':value>=(disk?85:90)?'warning':'healthy';
+   rows.push({label,value:validPercent(value)?value.toFixed(1)+'% used':'No reading',tone});
+  }
+ }
+ return {title,rows};
+}
+function healthModel(){
+ if(!switchLive){
+  const faults=[!state.usb?'Switchboard disconnected':null,state.world==='Ready'&&!state.join?'Join tunnel unavailable':null].filter(Boolean);
+  return [
+   healthGroup('Overworld · demo',{text:state.link==='fresh'?'Online':state.link==='checking'?'Checking':'No response',tone:state.link==='fresh'?'healthy':state.link==='checking'?'unknown':'critical'},state.link==='fresh'?{cpu:24,memory:52,disk:61}:null,[{name:'Media volume',used:68}]),
+
+    {...healthGroup('Raspberry Pi · demo',{text:'Online',tone:'healthy'},{cpu:12,memory:31,disk:22}),
+     extra:faults.map(label=>({label,value:'Fault',tone:'warning'}))}
+  ];
+ }
+ const p=snapshot?.overworld, controller=snapshot?.controller;
+ const configured=!!p&&p.state!=='unconfigured', online=p?.state==='online';
+ const groups=[
+  healthGroup('Overworld',{text:online?'Online':p?.state==='unreachable'?'No response':p?.state==='configuration_error'?'Check configuration':monitorFailed?'No current reading':configured?'Checking':snapshot?'Telemetry not configured':'Checking',tone:online?'healthy':configured?'critical':'unknown'},online?p:null,online?p.storage||[]:[]),
+  healthGroup('Raspberry Pi',{text:monitorFailed?'Monitor unreachable':snapshot?'Online':'Checking',tone:monitorFailed?'critical':snapshot?'healthy':'unknown'},controller)
+ ];
+ if(online&&p.storage_error)groups[0].extra=[{label:'Storage',value:'API unavailable',tone:'critical'}];
+ return groups;
+}
+function paintHealth(){
+ const groups=healthModel();
+ const all=groups.flatMap(group=>[...group.rows,...(group.extra||[])].map(row=>({...row,group:group.title})));
+ const faults=all.filter(row=>severity[row.tone]>=2).sort((a,b)=>severity[b.tone]-severity[a.tone]);
+ const unknown=all.some(row=>row.tone==='unknown');
+ const appFaults=[];
+ const activeFaults=[...faults.map(row=>row.group+': '+row.label+' · '+row.value)];
+ if(switchLive){
+  for(const [key,label] of [['govee-read','Govee status unavailable'],['govee-write','Govee action unconfirmed'],['update-check','Update check failed'],['update-action','Update failed'],['panel-error','Panel error'],['panel-promise','Panel error']]){
+   if(monitored[key]&&!appFaults.includes(label))appFaults.push(label);
+  }
+ }
+ activeFaults.push(...appFaults);
+ const tone=faults[0]?.tone==='critical'?'critical':activeFaults.length?'warning':unknown?'unknown':'healthy';
+ const score={healthy:100,warning:70,critical:30,unknown:null}[tone];
+ const label={healthy:'Healthy',warning:'Needs attention',critical:'Critical',unknown:'Not enough data'}[tone];
+ const nextKeys=new Set(faults.map(row=>JSON.stringify([row.group,row.label,row.tone])));
+ if([...nextKeys].some(key=>!rackFaultKeys.has(key)))ring(false);
+ rackFaultKeys=nextKeys;
+ const gauge=el('health-gauge');gauge.dataset.tone=tone;
+ gauge.setAttribute('aria-label',label+(score===null?'':' · '+score+' out of 100'));
+ el('health-score').textContent=score??'—';
+ el('health-state').textContent=label;
+ el('gauge-arc').setAttribute('visibility',score===null?'hidden':'visible');
+ el('gauge-arc').setAttribute('stroke-dasharray',(score??0)+' 100');
+ el('health-summary').textContent=(switchLive?'':'Demo · ')+(activeFaults[0]||(unknown?'Full rack health needs live Pi and Overworld readings.':'All monitored checks are within limits.'))+
+  (activeFaults.length>1?' · +'+(activeFaults.length-1)+' more':'')+(unknown&&activeFaults.length?' · Some readings unavailable':'');
+ if(el('health-details').hidden)return;
+ const panel=el('health-readings'), scroll=panel.scrollTop;
+ panel.textContent='';
+ if(appFaults.length)groups.push({title:'Panel alerts',rows:appFaults.map(label=>({label,value:'Needs attention',tone:'warning'}))});
+ for(const group of groups){
+  const card=document.createElement('div');card.className='card';
+  const title=document.createElement('h3');title.textContent=group.title;
+  const list=document.createElement('dl');
+  for(const row of [...group.rows,...(group.extra||[])]){
+   const line=document.createElement('div');line.className='line';
+   const key=document.createElement('dt'),value=document.createElement('dd');key.textContent=row.label;value.textContent=row.value;
+   if(row.tone==='warning'||row.tone==='critical'){value.className='metric-'+row.tone;value.textContent+=' · '+row.tone;}
+   line.append(key,value);list.append(line);
+  }
+  card.append(title,list);panel.append(card);
+ }
+ panel.scrollTop=scroll;
+}
+el('health-open').onclick=()=>{el('health-home').hidden=true;el('health-details').hidden=false;paintHealth();el('health-back').focus()};
+el('health-back').onclick=()=>{el('health-details').hidden=true;el('health-home').hidden=false;el('health-open').focus()};
+async function refreshHealth(){
+ const abort=new AbortController(), timer=setTimeout(()=>abort.abort(),12000);
+ try{
+  const reply=await fetch('/api/v2/rack-health',{cache:'no-store',signal:abort.signal});
+  if(!reply.ok)throw Error('Monitor unreachable');
+  const body=await reply.json();
+  if(!body.ok||!body.controller||!body.overworld||!Array.isArray(body.events))throw Error('No fresh snapshot');
+  snapshot=body;monitorFailed=false;
+  const ids=body.events.map(row=>row.id).filter(Number.isSafeInteger);
+  if(seenEventId!==null&&body.events.some(row=>row.id>seenEventId&&['error','critical','warning'].includes(row.level)))ring(false);
+  seenEventId=Math.max(seenEventId??0,0,...ids);
+  serverEvents=body.events.slice(0,6).map(row=>({message:row.source+': '+row.message,time:row.level.toUpperCase()}));
+ }catch(_){snapshot=null;monitorFailed=true}
+ finally{clearTimeout(timer);render();setTimeout(refreshHealth,15000)}
+}
+
 drawSwitches();show('rack');
+if(switchLive)refreshHealth();
 if(switchLive&&new URLSearchParams(location.search).get('update')==='1'){show('system');openUpdater()}
-event('Offline preview ready. No devices are connected.');
+event(switchLive?'Rack monitor started. Live readings are labeled.':'Offline preview ready. No devices are connected.');
 </script></body></html>
