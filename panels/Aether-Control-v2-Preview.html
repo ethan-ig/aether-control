@@ -97,7 +97,14 @@ main{padding:9px 17px 6px}header{min-height:47px;margin-bottom:7px}h1{font-size:
   <p class="subtle" id="health-summary" role="status">Waiting for rack readings.</p>
   <button id="health-open">View health details</button>
  </div>
- <section class="readout" id="health-pi" aria-label="Raspberry Pi quick readings"></section>
+ <section class="readout" id="health-aether" aria-label="Aether quick readings">
+  <div><h3>Aether</h3><p class="readout-state">Mac mini · iMessage bridge</p></div>
+  <dl>
+   <div class="line"><dt>Chip</dt><dd>Apple M4</dd></div>
+   <div class="line"><dt>Installed memory</dt><dd>16 GB</dd></div>
+   <div class="line"><dt>Smart outlet</dt><dd id="aether-outlet">Not checked</dd></div>
+  </dl>
+ </section>
 </div>
 <div class="card health-details" id="health-details" hidden>
  <div class="top"><div><p class="kicker">Rack diagnostics</p><h2>Server &amp; resource status</h2></div><button id="health-back">Back to gauge</button></div>
@@ -248,7 +255,14 @@ const demoRows=[
 let switchRows=switchLive?[]:demoRows.map(row=>({...row}));
 let switchBusy=false,switchReadAt=0,switchIntent=null,switchFocus=null;
 let switchNotice=switchLive?'Waiting for the first Govee reading.':'Simulated outlets. Nothing is connected.';
+function paintAetherOutlet(now=Date.now()){
+ const outlet=el('aether-outlet'), row=switchRows.find(row=>row.id==='aether');
+ // An outlet reading is not Mac reachability or iMessage health.
+ const fresh=switchLive&&switchReadAt>0&&now-switchReadAt<60000;
+ outlet.textContent=!switchLive?'Demo':!fresh?'Not checked':row?.on===true?'Powered':row?.on===false?'Off':'Unavailable';
+}
 function drawSwitches(){
+ paintAetherOutlet();
  el('switch-hint').textContent=switchNotice;
  el('refresh-switches').disabled=switchBusy;
  const list=el('switch-rows');list.textContent='';
@@ -648,7 +662,7 @@ function paintHealth(){
  el('health-state').textContent=label;
  el('main-instrument').textContent='';el('main-instrument').append(instrument(score,true));
  quickReadout('health-overworld',groups[0]);
- quickReadout('health-pi',groups[1]);
+ paintAetherOutlet();
  el('health-summary').textContent=(switchLive?'':'Demo · ')+(activeFaults[0]||(unknown?'Full rack health needs live Pi and Overworld readings.':'All monitored checks are within limits.'))+
   (activeFaults.length>1?' · +'+(activeFaults.length-1)+' more':'')+(unknown&&activeFaults.length?' · Some readings unavailable':'');
  if(el('health-details').hidden)return;
