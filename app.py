@@ -10,14 +10,14 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import psutil
 import requests
 from dotenv import load_dotenv
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, send_from_directory
 
 from db import EventLog
 from govee import GoveeClient, GoveeError
 
 load_dotenv()
 
-APP_VERSION = "1.5"
+APP_VERSION = "1.6"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 PREVIOUS_HEAD_FILE = os.path.join(DATA_DIR, "previous-update-head")
@@ -416,6 +416,21 @@ def _schedule_reboot():
 @app.get("/")
 def index():
     return render_template("index.html", version=APP_VERSION)
+
+
+@app.get("/signal-board")
+def signal_board():
+    response = send_from_directory(
+        os.path.join(BASE_DIR, "panels"), "signal-board.html", conditional=True
+    )
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
+        "img-src data:; frame-src 'self' about:; frame-ancestors 'none'; "
+        "form-action 'none'; base-uri 'none'"
+    )
+    return response
 
 
 @app.get("/api/health")

@@ -86,11 +86,11 @@
               <div class="quick-title">Network</div>
               <div class="quick-status"><span class="quick-dot" id="networkDot"></span><span id="networkText">checking</span></div>
             </button>
-            <button class="tile green-tile quick-tile" data-action="media-placeholder">
-              <svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="15" width="48" height="34" rx="6"/><path d="M28 24l15 8-15 8z"/></svg>
-              <div class="quick-title">Media</div>
-              <div class="quick-status"><span class="quick-dot muted"></span><span>next</span></div>
-            </button>
+            <a class="tile green-tile quick-tile signal-board-tile" href="{{ url_for('signal_board') }}">
+              <svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M7 33h12l6-15 10 27 6-12h16"/></svg>
+              <div class="quick-title">Signal Board</div>
+              <div class="quick-status"><span class="quick-dot muted"></span><span>simulation</span></div>
+            </a>
             <button class="tile green-tile quick-tile update-tile" id="updateControl" data-action="update-v2">
               <svg class="tile-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 9v30M20 28l12 12 12-12M13 48h38v7H13z"/></svg>
               <div class="quick-title">Update</div>

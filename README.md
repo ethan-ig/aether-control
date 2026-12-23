@@ -105,3 +105,20 @@ NWS_LON=YOUR_LONGITUDE
 ```
 
 Restart `aether-control.service` after changing `.env`.
+
+## v1.6: Signal Board preview
+The unused Media tile is now **Signal Board**. It opens the new interface inside
+the existing kiosk at `/signal-board`. **Aether Home** takes you back to the
+existing dashboard, including Update and Rollback. The preview has simulated
+Minecraft and USB controls plus offline diagnostic replays. It cannot send
+commands to Proxmox, the ESP32, or any smart plug.
+
+No dependency, service, or configuration changes are required. The regular
+updater fetches and fast-forwards `origin/main`; it sees v1.6 once that version is
+on `main`. Use **Update → Install update** when ready for the normal Pi reboot.
+The update does not replace `.env` or the event database. Rollback is available
+via the existing Update tile after installation if needed.
+
+`panels/signal-board.html` is the self-contained release asset from the
+Overworld Pi Panel build, with an Aether Home link. There is no build step on
+the Pi.

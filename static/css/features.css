@@ -300,3 +300,7 @@ body.weather-fog .ambient-mode { filter:saturate(.72); }
   body::before,
   body::after { animation:none !important; }
 }
+
+/* The preview replaces the unused Media tile, not the updater. */
+.signal-board-tile { text-decoration: none; }
+.signal-board-tile:focus-visible { outline: 3px solid #f9de9a; outline-offset: 2px; }
