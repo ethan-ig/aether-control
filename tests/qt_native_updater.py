@@ -22,6 +22,8 @@ script = r"""(async()=>{
   assert(await until(()=>el('health-state').textContent==='Critical'),'a 96% media volume beats normal CPU, RAM and boot disk');
   assert(el('health-score').textContent==='30'&&document.documentElement.scrollHeight<=innerHeight,'hero fits');
   assert(document.querySelectorAll('nav .nav-icon').length===5&&el('main-instrument').querySelector('circle.bezel'),'instrument theme across the navigation and main dial');
+  const art=el('health-home').querySelector('.console-glyphs');
+  assert(art.getAttribute('aria-hidden')==='true'&&getComputedStyle(art).pointerEvents==='none'&&art.querySelectorAll('.oracle-ring').length===8,'decorative Gallifreyan scanner never catches controls');
   const dial=el('health-gauge').getBoundingClientRect();
   assert(el('health-overworld').getBoundingClientRect().right<dial.left&&el('health-aether').getBoundingClientRect().left>dial.right,'readouts flank the gauge');
   assert(el('health-overworld').textContent.includes('96.0%')&&el('health-aether').textContent.includes('iMessage bridge'),'Overworld metrics and the correct right-hand machine');

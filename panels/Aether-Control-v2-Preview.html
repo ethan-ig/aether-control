@@ -275,6 +275,19 @@ header h1{margin-top:0;color:#f9f4df}
  .health-console.rotor-running .rotor-light,.health-console.rotor-running .rotor-echo{animation:none}
  .health-console.rotor-running .rotor-lens{opacity:.95;stroke:#ffebb5}
 }
+
+/* Coral-era scanner graphics. The glyphs are decorative, never telemetry. */
+.health-console::before{background:repeating-linear-gradient(0deg,transparent 0 3px,#5ac7f912 3px 4px);opacity:.6}
+.health-console{background:radial-gradient(ellipse at 50% 43%,#184773,#102d50 56%,#081a32 95%)}
+.console-glyphs{position:absolute;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:hidden}
+.console-glyphs .world-grid{color:#479df1;opacity:.46}
+.console-glyphs .oracle-ring{color:#70c7ff;opacity:.36}
+.console-glyphs .orbit{stroke:#52b0fa;opacity:.2}
+.console-glyphs .scanner-sweep{stroke:#8cd9ff;opacity:0}
+.health-console.received[data-link=live] .scanner-sweep{animation:scanner-pass 1.8s ease-out 1}
+@keyframes scanner-pass{0%{transform:translateY(-75px);opacity:0}24%{opacity:.64}74%{opacity:.44}100%{transform:translateY(215px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.health-console.received[data-link=live] .scanner-sweep{animation:none}}
+@media(max-width:670px){.console-glyphs{opacity:.63}}
 </style></head>
 <body>
 <div class="shell">
@@ -286,6 +299,81 @@ header h1{margin-top:0;color:#f9f4df}
 <header><div><p class="kicker" id="section-label">Operations / Rack</p><h1 id="title">Rack overview</h1></div><span class="badge" id="mode-badge">OFFLINE DEMO</span></header>
 <section id="rack" class="page">
 <div class="card health-console" id="health-home">
+ <svg class="console-glyphs" aria-hidden="true" focusable="false" viewBox="0 0 800 330" preserveAspectRatio="xMidYMid slice" fill="none" stroke-linecap="round">
+  <defs><clipPath id="console-world-mask"><ellipse cx="400" cy="157" rx="167" ry="141"/></clipPath></defs>
+  <g class="orbit">
+   <ellipse cx="400" cy="158" rx="288" ry="128" transform="rotate(-8 400 158)"/>
+   <path d="M0 270h117l44-36h76m333-152h79l45-28h106M0 55h64l25 31m711 151h-70l-34-11"/>
+  </g>
+  <g class="world-grid" stroke="currentColor">
+   <ellipse cx="400" cy="157" rx="171" ry="145" stroke-width="1.2"/>
+   <ellipse cx="400" cy="157" rx="167" ry="141" stroke-width=".9"/>
+   <g clip-path="url(#console-world-mask)" stroke-width=".7">
+    <g transform="rotate(-12 400 157)">
+     <ellipse cx="400" cy="157" rx="30.1" ry="150"/>
+     <ellipse cx="400" cy="157" rx="63.5" ry="150"/>
+     <ellipse cx="400" cy="157" rx="101.9" ry="150"/>
+     <ellipse cx="400" cy="157" rx="136.9" ry="150"/>
+     <ellipse cx="400" cy="157" rx="170.3" ry="150"/>
+     <path d="M321.1 27Q400 35 478.9 27"/>
+     <path d="M281.7 52Q400 60 518.3 52"/>
+     <path d="M257.5 78Q400 86 542.5 78"/>
+     <path d="M242.4 104Q400 112 557.6 104"/>
+     <path d="M233.7 131Q400 139 566.3 131"/>
+     <path d="M231.0 157Q400 160 569.0 157"/>
+     <path d="M233.7 183Q400 175 566.3 183"/>
+     <path d="M242.4 210Q400 202 557.6 210"/>
+     <path d="M257.5 236Q400 228 542.5 236"/>
+     <path d="M281.7 262Q400 254 518.3 262"/>
+     <path d="M321.1 287Q400 279 478.9 287"/>
+    </g>
+    <path class="scanner-sweep" d="M226 66H574" stroke-width="2"/>
+   </g>
+   <g stroke="#76cbff" fill="#122d50" stroke-width="1.3">
+    <circle cx="260" cy="104" r="5"/><circle cx="283" cy="78" r="2.3"/><circle cx="511" cy="74" r="4"/><circle cx="548" cy="121" r="4.7"/><circle cx="510" cy="233" r="5"/><circle cx="529" cy="223" r="2.5"/><circle cx="275" cy="203" r="3.8"/><circle cx="350" cy="254" r="3"/>
+   </g>
+  </g>
+  <g class="oracle-ring" transform="translate(132 54) rotate(-23) scale(1.00)" stroke="currentColor">
+   <circle r="42" stroke-width="1.05"/><circle r="37" stroke-width=".65" stroke-dasharray="24 4 11 7"/>
+   <ellipse rx="30" ry="13" transform="rotate(-16)"/><ellipse rx="27" ry="8" transform="rotate(18)"/><path d="M-36 0H29M0-33V-10M0 11V37M-16-24a29 29 0 0 1 31 0"/>
+   <g fill="#143252"><circle cx="-25" cy="-14" r="4"/><circle cx="-30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g>
+  </g>
+  <g class="oracle-ring" transform="translate(94 264) rotate(22) scale(1.02)" stroke="currentColor">
+   <circle r="42" stroke-width="1.05"/><circle r="37" stroke-width=".65" stroke-dasharray="24 4 11 7"/>
+   <circle r="27" stroke-dasharray="109 63" transform="rotate(39)"/><circle cx="-11" cy="4" r="13"/><path d="M-36 5h11m27 0h20l10-11m-12 17v17h-14m-19-42v-18"/>
+   <g fill="#143252"><circle cx="22" cy="-14" r="4"/><circle cx="30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g>
+  </g>
+  <g class="oracle-ring" transform="translate(196 251) rotate(89) scale(0.52)" stroke="currentColor">
+   <circle r="42" stroke-width="1.05"/><circle r="37" stroke-width=".65" stroke-dasharray="24 4 11 7"/>
+   <path d="M-27 24L0-30l27 54zm-32-24h64M0-30v60" stroke-width=".85"/><circle r="15"/><ellipse rx="28" ry="12" transform="rotate(55)"/>
+   <g fill="#143252"><circle cx="-25" cy="-14" r="4"/><circle cx="-30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g>
+  </g>
+  <g class="oracle-ring" transform="translate(686 60) rotate(32) scale(0.79)" stroke="currentColor">
+   <circle r="42" stroke-width="1.05"/><circle r="37" stroke-width=".65" stroke-dasharray="24 4 11 7"/>
+   <ellipse rx="30" ry="13" transform="rotate(-16)"/><ellipse rx="27" ry="8" transform="rotate(18)"/><path d="M-36 0H29M0-33V-10M0 11V37M-16-24a29 29 0 0 1 31 0"/>
+   <g fill="#143252"><circle cx="22" cy="-14" r="4"/><circle cx="30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g>
+  </g>
+  <g class="oracle-ring" transform="translate(710 250) rotate(-45) scale(1.14)" stroke="currentColor">
+   <circle r="42" stroke-width="1.05"/><circle r="37" stroke-width=".65" stroke-dasharray="24 4 11 7"/>
+   <circle r="27" stroke-dasharray="109 63" transform="rotate(39)"/><circle cx="-11" cy="4" r="13"/><path d="M-36 5h11m27 0h20l10-11m-12 17v17h-14m-19-42v-18"/>
+   <g fill="#143252"><circle cx="-25" cy="-14" r="4"/><circle cx="-30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g>
+  </g>
+  <g class="oracle-ring" transform="translate(612 277) rotate(6) scale(0.55)" stroke="currentColor">
+   <circle r="42" stroke-width="1.05"/><circle r="37" stroke-width=".65" stroke-dasharray="24 4 11 7"/>
+   <path d="M-27 24L0-30l27 54zm-32-24h64M0-30v60" stroke-width=".85"/><circle r="15"/><ellipse rx="28" ry="12" transform="rotate(55)"/>
+   <g fill="#143252"><circle cx="22" cy="-14" r="4"/><circle cx="30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g>
+  </g>
+  <g class="oracle-ring" transform="translate(42 119) rotate(11) scale(0.38)" stroke="currentColor">
+   <circle r="42" stroke-width="1.05"/><circle r="37" stroke-width=".65" stroke-dasharray="24 4 11 7"/>
+   <ellipse rx="30" ry="13" transform="rotate(-16)"/><ellipse rx="27" ry="8" transform="rotate(18)"/><path d="M-36 0H29M0-33V-10M0 11V37M-16-24a29 29 0 0 1 31 0"/>
+   <g fill="#143252"><circle cx="-25" cy="-14" r="4"/><circle cx="-30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g>
+  </g>
+  <g class="oracle-ring" transform="translate(752 128) rotate(91) scale(0.50)" stroke="currentColor">
+   <circle r="42" stroke-width="1.05"/><circle r="37" stroke-width=".65" stroke-dasharray="24 4 11 7"/>
+   <circle r="27" stroke-dasharray="109 63" transform="rotate(39)"/><circle cx="-11" cy="4" r="13"/><path d="M-36 5h11m27 0h20l10-11m-12 17v17h-14m-19-42v-18"/>
+   <g fill="#143252"><circle cx="22" cy="-14" r="4"/><circle cx="30" cy="-5" r="2.2"/><circle cy="27" r="3.5"/></g>
+  </g>
+ </svg>
  <section class="readout" id="health-overworld" aria-label="TARDIS quick readings"></section>
  <div class="health-center">
   <p class="kicker">Overall rack health</p><h2>TARDIS TELEMETRY</h2>
