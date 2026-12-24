@@ -342,6 +342,30 @@ body[data-alarm=critical] .health-center .subtle,body[data-alarm=critical] .tape
 body[data-alarm=critical] .instrument .needle{stroke:#fff0ca;filter:drop-shadow(0 0 4px #ff4028)}
 body[data-alarm=critical] .gauge .rotor-light{stroke:#ffb277;filter:drop-shadow(0 0 4px #ff280d)}
 body[data-alarm=critical] .console-glyphs .scanner-sweep{stroke:#ff8458}
+
+/* Event playback and the quiet, touch-safe night screen. */
+#flight-view{min-width:0}
+.flight-incident-bar,.flight-step{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.flight-incident-bar{margin-top:7px}
+.flight-incident-bar button,.flight-step button{font-size:12px;min-height:48px;padding:4px 10px}
+.flight-ident{min-width:0;text-align:center}
+.flight-ident strong{display:block;font:700 11px var(--mono);margin:2px 0;color:var(--ice)}
+.flight-cause{padding:5px 0 0;font-size:13px;overflow-wrap:anywhere}
+.flight-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:5px 0 4px}
+.flight-stats div{padding:6px 7px;border:1px solid var(--line);border-radius:5px;min-width:0}
+.flight-stats dt{font:700 10px var(--mono);color:var(--ice)}
+.flight-stats dd{margin:4px 0 0;font:700 11px var(--mono);overflow-wrap:anywhere}
+.flight-step{margin-top:3px}
+#flight-empty{margin:13px 0 7px}
+#flight-storage-note{margin-top:4px;color:var(--muted);font-size:11px}
+#night-view{position:fixed;top:0;bottom:0;left:0;right:0;z-index:10;background:#000d;display:grid;place-items:center}
+#night-wake{display:grid;place-items:center;align-content:center;gap:7px;width:100%;height:100%;border:0;border-radius:0;
+background:transparent;box-shadow:none;padding:0;color:#8aa7b7}
+#night-wake strong{font:700 15px var(--mono);letter-spacing:.17em}
+#night-wake span{font:550 11px var(--mono);color:#8297a1}
+#night-wake:focus{outline:0}
+#night-wake:focus-visible strong{outline:1px solid #637b85;outline-offset:6px}
+@media(max-width:520px){.flight-stats{grid-template-columns:1fr 1fr}.flight-stats div:last-child{grid-column:1/-1}}
 </style></head>
 <body>
 <div class="shell">
@@ -350,7 +374,7 @@ body[data-alarm=critical] .console-glyphs .scanner-sweep{stroke:#ff8458}
 <button type="button" data-page="rack" aria-current="page"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M6 7h8M6 10h8M6 13h5"/></svg><span>Rack</span></button><button type="button" data-page="services"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15v-5l5-5 5 5v5zM7.5 12.5h5"/><path d="M10 2.5v2"/></svg><span>Services</span></button><button type="button" data-page="switches"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 14h14"/><circle cx="7" cy="6" r="2.2" fill="#2b1f3b"/><circle cx="13" cy="14" r="2.2" fill="#2b1f3b"/></svg><span>Switches</span></button><button type="button" data-page="activity"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 11h4l2-5 4 8 2-4h4"/></svg><span>Activity</span></button><button type="button" data-page="system"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l7 4v7l-7 4-7-4v-7z"/><circle cx="10" cy="10" r="2.5"/></svg><span>System</span></button>
 </nav><div class="rail-buttons" aria-label="Browse views"><button type="button" id="prev-view" aria-label="Previous view">‹</button><button type="button" id="next-view" aria-label="Next view">›</button></div></aside>
 <main>
-<header><div><p class="kicker" id="section-label">Operations / Rack</p><h1 id="title">Rack overview</h1></div><span class="badge" id="mode-badge">OFFLINE DEMO</span><span class="badge" id="red-alert" role="alert" hidden>RED ALERT</span></header>
+<header><div><p class="kicker" id="section-label">Operations / Rack</p><h1 id="title" tabindex="-1">Rack overview</h1></div><span class="badge" id="mode-badge">OFFLINE DEMO</span><span class="badge" id="red-alert" role="alert" hidden>RED ALERT</span></header>
 <section id="rack" class="page">
 <div class="card health-console" id="health-home">
  <svg class="console-glyphs" aria-hidden="true" focusable="false" viewBox="0 0 800 330" preserveAspectRatio="xMidYMid slice" fill="none" stroke-linecap="round">
@@ -470,12 +494,26 @@ body[data-alarm=critical] .console-glyphs .scanner-sweep{stroke:#ff8458}
  <div class="buttons"><button id="switch-cancel">Cancel</button><button id="switch-apply">Confirm</button></div></div>
 </div>
 </section>
-<section id="activity" class="page" hidden><div class="card"><h2>Recent events</h2><ol id="event-list" class="events"></ol></div></section>
+<section id="activity" class="page" hidden>
+ <div id="events-view" class="card"><div class="top"><h2>Recent events</h2><button id="flight-open">Flight Recorder</button></div><ol id="event-list" class="events"></ol></div>
+ <div id="flight-view" class="card" hidden>
+  <div class="top"><div><p class="kicker">Incident replay</p><h2>Flight Recorder</h2></div><button id="flight-back">Back to events</button></div>
+  <p class="subtle" id="flight-empty">No critical incidents saved. The recorder keeps the readings leading up to a red alert while this kiosk is open.</p>
+  <div id="flight-incident" hidden>
+   <div class="flight-incident-bar"><button id="flight-newer">Newer fault</button><div class="flight-ident"><strong id="flight-which"></strong><p id="flight-recovery" class="subtle"></p></div><button id="flight-older">Older fault</button></div>
+   <p class="flight-cause" id="flight-cause"></p>
+   <dl class="flight-stats"><div><dt>TARDIS · CPU / RAM / disk</dt><dd id="flight-tardis"></dd></div><div><dt>Pi · CPU / RAM / disk</dt><dd id="flight-pi"></dd></div><div><dt>Highest storage use</dt><dd id="flight-volume"></dd></div></dl>
+   <div class="flight-step"><button id="flight-earlier">Earlier</button><div class="flight-ident"><strong id="flight-sample"></strong><p class="subtle" id="flight-phase"></p></div><button id="flight-later">Later</button></div>
+  </div>
+  <p id="flight-storage-note"></p>
+ </div>
+</section>
 <section id="system" class="page system" hidden>
 <div class="card"><h2>Diagnostics</h2>
 <div class="line"><div><h3>Rack connection</h3><p class="subtle">Stale status locks service controls.</p></div><button id="link-control"></button></div>
 <div class="line"><div><h3>USB switchboard</h3><p class="subtle">Simulate a missing switchboard.</p></div><button id="usb-control"></button></div>
-<div class="line"><div><h3>Join Aether</h3><p class="subtle">Test tunnel loss without stopping the world.</p></div><button id="tunnel"></button></div></div>
+<div class="line"><div><h3>Join Aether</h3><p class="subtle">Test tunnel loss without stopping the world.</p></div><button id="tunnel"></button></div>
+<div class="line"><div><h3>Night Watch</h3><p class="subtle">Dims this console after one minute idle.</p></div><button id="night-toggle" aria-pressed="false">Night Watch off</button></div></div>
 <div class="card"><div class="top"><div><h2>Panel settings</h2><p class="subtle" id="update-hint">Rotation affects this panel only.</p></div><div class="buttons">
 <button id="audio-open" type="button">Alert sounds</button><button id="flip-display" type="button">Rotate 180°</button><button id="updater-link" type="button" hidden>Software updates</button>
 </div></div></div>
@@ -508,6 +546,7 @@ body[data-alarm=critical] .console-glyphs .scanner-sweep{stroke:#ff8458}
   </div>
  </div>
 </div>
+<div id="night-view" hidden><button id="night-wake" type="button" aria-label="Wake the console"><strong>Night Watch</strong><span>Tap to wake</span></button></div>
 </div>
 <script>
 'use strict';
@@ -520,6 +559,7 @@ function show(page){
  if(!pages.includes(page)||!el('update-dialog').hidden||!el('audio-dialog').hidden)return;
  const direction=pages.indexOf(page)-pages.indexOf(currentPage);
  currentPage=page;
+ if(page!=='activity')closeFlight();
  el('mode-badge').textContent=switchLive&&page==='rack'?'RACK MONITOR':page==='switches'&&switchLive?'LIVE SWITCHES':switchLive&&page==='activity'?'EVENT LOG':'OFFLINE DEMO';
  if(page!=='switches')closeSwitchDialog(false);
  if(page!=='services')state.confirming=false;
@@ -682,7 +722,7 @@ applyFlip();
 
 let swipe=null, blockClickUntil=0;
 const gestureSurface=document.querySelector('.shell');
-const modalOpen=()=>!el('switch-confirm').hidden||!el('confirm').hidden||!el('update-dialog').hidden||!el('audio-dialog').hidden;
+const modalOpen=()=>!el('switch-confirm').hidden||!el('confirm').hidden||!el('update-dialog').hidden||!el('audio-dialog').hidden||!el('night-view').hidden;
 gestureSurface.addEventListener('pointerdown',e=>{
  blockClickUntil=0;
  if(!e.isPrimary||e.button!==0||modalOpen()){swipe=null;return}
@@ -1062,6 +1102,137 @@ function quickReadout(target,group){
  const role=document.createElement('span'),index=document.createElement('span');role.textContent='Compute / Storage';index.textContent='01';
  id.append(role,index);box.append(id,title,dl,renderTrace());
 }
+// The kiosk keeps six compact incident snapshots. It never records credentials or app logs.
+const flightKey='aether-flight-recorder-v1', flightMax=6, preflightWindow=300000;
+const flightBuffer=[];
+let flightRecords=[], flightPending=null, flightSelection=null, flightOffset=0, flightSaveFailed=false;
+try{
+ const saved=JSON.parse(switchLive?(getPref(flightKey)||'[]'):'[]');
+ if(Array.isArray(saved))flightRecords=saved.filter(r=>r&&Number.isFinite(r.at)&&Array.isArray(r.frames)&&r.frames.length&&typeof r.cause==='string').slice(0,flightMax);
+}catch(_){}
+function readMetrics(payload){
+ const number=x=>validPercent(x)?x:null;
+ return {cpu:number(payload?.cpu),ram:number(payload?.memory),disk:number(payload?.disk)};
+}
+function bufferFlight(data,now=Date.now()){
+ if(!switchLive)return;
+ const host=data?.overworld;
+ const storage=Array.isArray(host?.storage)
+  ?host.storage.filter(row=>row&&typeof row.name==='string'&&validPercent(row.used)).slice(0,12).sort((a,b)=>b.used-a.used)[0]:null;
+ const frame={at:now,link:!data?'No response':host?.state==='online'?'TARDIS signal':'Pi only',
+  tardis:readMetrics(host?.state==='online'?host:null),pi:readMetrics(data?.controller),
+  volume:storage?{name:storage.name.slice(0,64),use:storage.used}:null};
+ flightBuffer.push(frame);
+ while(flightBuffer.length>13||flightBuffer[0].at<now-preflightWindow)flightBuffer.shift();
+ flightPending=frame;
+}
+function storeFlight(){
+ flightSaveFailed=!setPref(flightKey,JSON.stringify(flightRecords));
+}
+function observeFlight(tone,cause,fullyObserved){
+ if(!flightPending)return;
+ const frame=flightPending;
+ flightPending=null;frame.tone=tone;
+ const last=flightRecords[0], active=last&&!last.recovered?last:null;
+ if(tone==='critical'){
+  if(!active){
+   const incident={at:frame.at,cause:String(cause||'Critical rack alert').slice(0,200),
+    recovered:null,trigger:flightBuffer.length-1,frames:flightBuffer.slice()};
+   flightRecords.unshift(incident);flightRecords.length=Math.min(flightRecords.length,flightMax);
+   storeFlight();
+  }else if(active.frames.length<(active.trigger??0)+7 && active.frames[active.frames.length-1].at<frame.at){
+   active.frames.push(frame);storeFlight();
+  }
+ }else if(active){
+  // Blue (including missing/unconfigured telemetry) ends the visual alert.
+  // Only known readings justify reporting a verified recovery.
+  active.recovered=frame.at;active.verified=fullyObserved;
+  if(active.frames.length<(active.trigger??0)+8)active.frames.push(frame);
+  storeFlight();
+ }
+ if(!el('flight-view').hidden)renderFlight();
+}
+const flightTime=(stamp,day=false)=>new Date(stamp).toLocaleString([],day?{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}:{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+function selectFlight(index){
+ const incident=flightRecords[index];
+ flightSelection=incident?.at??null;flightOffset=incident?.trigger??0;
+ renderFlight();
+}
+function renderFlight(){
+ let index=flightRecords.findIndex(x=>x.at===flightSelection);
+ if(index<0&&flightRecords.length){index=0;flightSelection=flightRecords[0].at;flightOffset=flightRecords[0].trigger??0;}
+ const incident=flightRecords[index];
+ el('flight-empty').hidden=Boolean(incident);
+ el('flight-incident').hidden=!incident;
+ el('flight-storage-note').textContent=flightSaveFailed?'Browser storage unavailable. This session only.':'Saved on this kiosk browser.';
+ if(!incident)return;
+ flightOffset=Math.max(0,Math.min(flightOffset,incident.frames.length-1));
+ const frame=incident.frames[flightOffset];
+ const text=(id,value)=>{el(id).textContent=value;};
+ text('flight-which',String(index+1)+' / '+flightRecords.length+' · '+flightTime(incident.at,true));
+ text('flight-cause',incident.cause);
+ text('flight-recovery',!incident.recovered?'No recovery recorded yet':
+  (incident.verified?'Alert cleared ':'Alert ended; recovery unverified ')+flightTime(incident.recovered));
+ text('flight-sample',(flightOffset+1)+' / '+incident.frames.length+' · '+flightTime(frame.at));
+ const phase=flightOffset===incident.trigger?'Fault detected':flightOffset<incident.trigger?'Before fault':frame.tone==='critical'?'During fault':'After fault';
+ text('flight-phase',phase+' · '+frame.link);
+ const pct=v=>validPercent(v)?v.toFixed(1)+'%':'—';
+ const summary=m=>[m?.cpu,m?.ram,m?.disk].map(pct).join('  /  ');
+ text('flight-tardis',summary(frame.tardis));text('flight-pi',summary(frame.pi));
+ text('flight-volume',frame.volume?frame.volume.name+' · '+pct(frame.volume.use):'No storage reading');
+ el('flight-older').disabled=index>=flightRecords.length-1;el('flight-newer').disabled=index<=0;
+ el('flight-earlier').disabled=flightOffset<=0;el('flight-later').disabled=flightOffset>=incident.frames.length-1;
+}
+function closeFlight(focus=false){
+ el('flight-view').hidden=true;el('events-view').hidden=false;
+ if(focus)el('flight-open').focus();
+}
+el('flight-open').onclick=()=>{el('events-view').hidden=true;el('flight-view').hidden=false;selectFlight(0);el('flight-back').focus();};
+el('flight-back').onclick=()=>closeFlight(true);
+el('flight-older').onclick=()=>selectFlight(flightRecords.findIndex(x=>x.at===flightSelection)+1);
+el('flight-newer').onclick=()=>selectFlight(flightRecords.findIndex(x=>x.at===flightSelection)-1);
+el('flight-earlier').onclick=()=>{flightOffset--;renderFlight();};
+el('flight-later').onclick=()=>{flightOffset++;renderFlight();};
+
+// A software veil keeps the touchscreen awake for polling without touching the Pi backlight.
+const nightKey='aether-night-watch-v1', nightWait=60000;
+const nightPref=getPref(nightKey);
+let nightEnabled=nightPref==='on'||(switchLive&&nightPref!=='off'), lastInput=performance.now();
+function paintNightSetting(){
+ el('night-toggle').textContent=nightEnabled?'Night Watch on':'Night Watch off';
+ el('night-toggle').setAttribute('aria-pressed',String(nightEnabled));
+}
+function wakeNight(reset=true){
+ if(reset)lastInput=performance.now();
+ if(el('night-view').hidden)return;
+ const hadFocus=document.activeElement===el('night-wake');
+ el('night-view').hidden=true;
+ if(hadFocus)el('title').focus();
+}
+function tickNight(now=performance.now()){
+ if(!nightEnabled||document.body.dataset.alarm==='critical'){
+  wakeNight(false);return;
+ }
+ if(now-lastInput<nightWait||document.hidden||modalOpen()||!el('night-view').hidden)return;
+ el('night-view').hidden=false;el('night-wake').focus();
+}
+function markRackInput(event){
+ if(event.isTrusted)lastInput=performance.now();
+}
+for(const type of ['pointerdown','wheel','keydown'])document.addEventListener(type,markRackInput,{capture:true,passive:true});
+el('night-wake').onclick=event=>{event.stopPropagation();wakeNight();};
+document.addEventListener('keydown',event=>{
+ if(el('night-view').hidden)return;
+ event.preventDefault();event.stopImmediatePropagation();
+ if(event.key!=='Tab'&&!event.ctrlKey&&!event.metaKey&&!event.altKey)wakeNight();
+},true);
+el('night-toggle').onclick=()=>{
+ nightEnabled=!nightEnabled;setPref(nightKey,nightEnabled?'on':'off');
+ wakeNight();paintNightSetting();
+};
+paintNightSetting();
+setInterval(tickNight,1000);
+
 function healthGroup(title,status,readings,storage=[]){
  const rows=[{label:'Status',value:status.text,tone:status.tone}];
  if(readings){
@@ -1109,6 +1280,8 @@ function paintHealth(){
  const tone=faults[0]?.tone==='critical'?'critical':activeFaults.length?'warning':unknown?'unknown':'healthy';
  const critical=tone==='critical';
  document.body.dataset.alarm=critical?'critical':'normal';
+ if(critical)wakeNight();
+ observeFlight(tone,activeFaults[0],!unknown);
  const alert=el('red-alert');
  if(alert.hidden===critical){
   alert.textContent=switchLive?'RED ALERT':'DEMO · RED ALERT';
@@ -1156,14 +1329,14 @@ async function refreshHealth(){
   if(!reply.ok)throw Error('Monitor unreachable');
   const body=await reply.json();
   if(!body.ok||!body.controller||!body.overworld||!Array.isArray(body.events))throw Error('No fresh snapshot');
-  snapshot=body;monitorFailed=false;
+  snapshot=body;monitorFailed=false;bufferFlight(body);
   recordTelemetry(body.overworld.state==='online'?body.overworld.cpu:null);
   pulseTelemetry();
   const ids=body.events.map(row=>row.id).filter(Number.isSafeInteger);
   if(seenEventId!==null&&body.events.some(row=>row.id>seenEventId&&['error','critical','warning'].includes(row.level)))ring(false);
   seenEventId=Math.max(seenEventId??0,0,...ids);
   serverEvents=body.events.slice(0,6).map(row=>({message:row.source+': '+row.message,time:row.level.toUpperCase()}));
- }catch(_){snapshot=null;monitorFailed=true;recordTelemetry(null)}
+ }catch(_){snapshot=null;monitorFailed=true;recordTelemetry(null);bufferFlight(null)}
  finally{clearTimeout(timer);render();setTimeout(refreshHealth,15000)}
 }
 
