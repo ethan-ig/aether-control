@@ -20,11 +20,13 @@ main{padding:15px 17px 10px;min-width:0}header,.top,.line,.action{display:flex;j
 .brand{flex-shrink:0;padding:0 8px 0 2px}.brand p{white-space:nowrap}.aside-note{display:none}
 nav{display:flex;align-items:center;flex:1;min-width:0;overflow-x:auto;scrollbar-width:thin}
 nav button{flex:1 0 auto;width:auto;text-align:center;margin:0 2px;padding:4px 8px}
-.shell{touch-action:pan-y;user-select:none}
+.shell{user-select:none}
+.shell main{touch-action:pan-y pinch-zoom}
+.shell nav{touch-action:pan-x pan-y pinch-zoom;overscroll-behavior-x:contain}
 body.panel-flipped .shell{transform:rotate(180deg)}
 main{padding:9px 17px 6px}header{min-height:47px;margin-bottom:7px}h1{font-size:28px}
 .rail-buttons{display:flex;margin-left:6px}.rail-buttons button{background:transparent;margin-left:3px;font-size:18px}
-.page.slide-next{animation:slide-in-next 155ms ease-out}.page.slide-prev{animation:slide-in-prev 155ms ease-out}
+.page.slide-next{animation:slide-in-next 205ms cubic-bezier(.18,.72,.24,1)}.page.slide-prev{animation:slide-in-prev 205ms cubic-bezier(.18,.72,.24,1)}
 @keyframes slide-in-next{from{transform:translateX(15px);opacity:.7}to{transform:none;opacity:1}}
 @keyframes slide-in-prev{from{transform:translateX(-15px);opacity:.7}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){.page.slide-next,.page.slide-prev{animation:none}}
@@ -38,6 +40,7 @@ main{padding:9px 17px 6px}header{min-height:47px;margin-bottom:7px}h1{font-size:
 .updater .card{border-color:var(--line);max-width:650px}.updater .top{margin-bottom:5px}
 #update-status{min-height:1.25em;margin:7px 0;color:var(--muted);font-size:14px}
 #update-changes{margin:5px 0 9px;padding-left:24px;max-height:100px;overflow-y:auto;touch-action:pan-y;overflow-wrap:anywhere}
+#update-changes,.health-grid{overscroll-behavior-y:contain;scrollbar-gutter:stable}
 #update-changes:empty{display:none}
 #update-changes li{padding:4px 0}
 #update-install,#update-apply{background:#a1cdf7;color:#0c1c35;border-color:#a1cdf7}
@@ -280,7 +283,9 @@ header h1{margin-top:0;color:#f9f4df}
 .health-console::before{background:repeating-linear-gradient(0deg,transparent 0 3px,#5ac7f912 3px 4px);opacity:.6}
 .health-console{background:radial-gradient(ellipse at 50% 43%,#184773,#102d50 56%,#081a32 95%)}
 .console-glyphs{position:absolute;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none;overflow:hidden}
-.console-glyphs .world-grid{color:#479df1;opacity:.46}
+.console-glyphs .world-grid{color:#479df1;opacity:.5}
+.world-grid .world-latitudes{opacity:.72}
+.world-grid .world-meridians{opacity:.9}
 .console-glyphs .oracle-ring{color:#70c7ff;opacity:.36}
 .console-glyphs .orbit{stroke:#52b0fa;opacity:.2}
 .console-glyphs .scanner-sweep{stroke:#8cd9ff;opacity:0}
@@ -387,28 +392,10 @@ background:transparent;box-shadow:none;padding:0;color:#8aa7b7}
    <ellipse cx="400" cy="157" rx="171" ry="145" stroke-width="1.2"/>
    <ellipse cx="400" cy="157" rx="167" ry="141" stroke-width=".9"/>
    <g clip-path="url(#console-world-mask)" stroke-width=".7">
-    <g transform="rotate(-12 400 157)">
-     <ellipse cx="400" cy="157" rx="30.1" ry="150"/>
-     <ellipse cx="400" cy="157" rx="63.5" ry="150"/>
-     <ellipse cx="400" cy="157" rx="101.9" ry="150"/>
-     <ellipse cx="400" cy="157" rx="136.9" ry="150"/>
-     <ellipse cx="400" cy="157" rx="170.3" ry="150"/>
-     <path d="M321.1 27Q400 35 478.9 27"/>
-     <path d="M281.7 52Q400 60 518.3 52"/>
-     <path d="M257.5 78Q400 86 542.5 78"/>
-     <path d="M242.4 104Q400 112 557.6 104"/>
-     <path d="M233.7 131Q400 139 566.3 131"/>
-     <path d="M231.0 157Q400 160 569.0 157"/>
-     <path d="M233.7 183Q400 175 566.3 183"/>
-     <path d="M242.4 210Q400 202 557.6 210"/>
-     <path d="M257.5 236Q400 228 542.5 236"/>
-     <path d="M281.7 262Q400 254 518.3 262"/>
-     <path d="M321.1 287Q400 279 478.9 287"/>
-    </g>
+    <path class="world-latitudes" id="world-latitudes"/>
+    <path class="world-meridians" id="world-meridians"/>
+    <g id="world-beacons" stroke="#76cbff" fill="#122d50" stroke-width="1.3"/>
     <path class="scanner-sweep" d="M226 66H574" stroke-width="2"/>
-   </g>
-   <g stroke="#76cbff" fill="#122d50" stroke-width="1.3">
-    <circle cx="260" cy="104" r="5"/><circle cx="283" cy="78" r="2.3"/><circle cx="511" cy="74" r="4"/><circle cx="548" cy="121" r="4.7"/><circle cx="510" cy="233" r="5"/><circle cx="529" cy="223" r="2.5"/><circle cx="275" cy="203" r="3.8"/><circle cx="350" cy="254" r="3"/>
    </g>
   </g>
   <g class="oracle-ring" transform="translate(132 54) rotate(-23) scale(1.00)" stroke="currentColor"><g class="glyph-motion">
@@ -474,7 +461,7 @@ background:transparent;box-shadow:none;padding:0;color:#8aa7b7}
 </div>
 <div class="card health-details" id="health-details" hidden>
  <div class="top"><div><p class="kicker">Rack diagnostics</p><h2>Server &amp; resource status</h2></div><button id="health-back">Back to gauge</button></div>
- <div class="health-grid" id="health-readings"></div>
+ <div class="health-grid" id="health-readings" role="region" aria-label="Scrollable health readings" tabindex="0"></div>
 </div>
 </section>
 <section id="services" class="page services" hidden>
@@ -573,6 +560,7 @@ function show(page){
  target.classList.remove('slide-next','slide-prev');
  if(direction){void target.offsetWidth;target.classList.add(direction>0?'slide-next':'slide-prev')}
  render();
+ syncGlobeMotion();
  if(page==='switches'&&switchLive&&(!switchReadAt||Date.now()-switchReadAt>12000))refreshSwitches();
 }
 function event(message){
@@ -725,19 +713,26 @@ const gestureSurface=document.querySelector('.shell');
 const modalOpen=()=>!el('switch-confirm').hidden||!el('confirm').hidden||!el('update-dialog').hidden||!el('audio-dialog').hidden||!el('night-view').hidden;
 gestureSurface.addEventListener('pointerdown',e=>{
  blockClickUntil=0;
- if(!e.isPrimary||e.button!==0||modalOpen()){swipe=null;return}
- swipe={id:e.pointerId,x:e.clientX,y:e.clientY};
+ const rail=e.target.closest?.('nav');
+ if(!e.isPrimary||e.button!==0||modalOpen()||(rail&&rail.scrollWidth>rail.clientWidth)){swipe=null;return}
+ swipe={id:e.pointerId,x:e.clientX,y:e.clientY,axis:null};
 },true);
+window.addEventListener('pointermove',e=>{
+ if(!swipe||swipe.id!==e.pointerId||swipe.axis)return;
+ const x=Math.abs(e.clientX-swipe.x),y=Math.abs(e.clientY-swipe.y);
+ if(y>=12&&y>=x)swipe.axis='vertical';
+ else if(x>=12&&x>y*1.3)swipe.axis='horizontal';
+},{capture:true,passive:true});
 window.addEventListener('pointercancel',e=>{if(swipe&&e.pointerId===swipe.id)swipe=null},true);
 window.addEventListener('blur',()=>{swipe=null});
 window.addEventListener('pointerup',e=>{
  if(!swipe||e.pointerId!==swipe.id)return;
- const dx=(e.clientX-swipe.x)*(flipped?-1:1),dy=e.clientY-swipe.y;
+ const dx=(e.clientX-swipe.x)*(flipped?-1:1),dy=e.clientY-swipe.y,axis=swipe.axis;
  swipe=null;
  if(modalOpen())return;
  // Prevent the compatibility click from activating a power button after a drag.
  if(Math.max(Math.abs(dx),Math.abs(dy))>=12)blockClickUntil=Date.now()+550;
- if(Math.abs(dx)>=42&&Math.abs(dx)>Math.abs(dy)*1.3)step(dx<0?1:-1);
+ if(axis!=='vertical'&&Math.abs(dx)>=42&&Math.abs(dx)>Math.abs(dy)*1.3)step(dx<0?1:-1);
 },true);
 gestureSurface.addEventListener('click',e=>{
  if(e.detail>0&&Date.now()<blockClickUntil){e.preventDefault();e.stopImmediatePropagation()}
@@ -991,6 +986,72 @@ function instrument(value, large=false){
 // Keep the dial face in place and move only its hand when fresh health changes.
 let dialNeedle=null, dialAngle=0, dialTarget=null, dialFrame=0;
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+
+// Project the surface onto the fixed glass. Spin around its tilted pole, not the rim.
+const worldLatitudes=el('world-latitudes'),worldMeridians=el('world-meridians');
+const turn=2*Math.PI, pitch=.16, roll=-.20, cosPitch=Math.cos(pitch),sinPitch=Math.sin(pitch);
+const cosRoll=Math.cos(roll),sinRoll=Math.sin(roll);
+const beaconSpecs=[[-51,-52,4],[-28,-18,2.5],[25,-45,4.7],[55,-8,3.3],[107,31,3.8],[155,-25,5],[212,47,3.1],[255,-38,4],[286,21,4.8],[315,49,2.8]];
+const beacons=beaconSpecs.map(([lon,lat,r])=>({
+ lon:lon*turn/360,lat:lat*turn/360,dot:svgNode('circle',{r},el('world-beacons'))
+}));
+function worldPoint(lon,lat){
+ const x=Math.sin(lon)*Math.cos(lat),y=Math.sin(lat),z=Math.cos(lon)*Math.cos(lat);
+ const tilt=y*cosPitch-z*sinPitch;
+ return [400+166*(x*cosRoll+tilt*sinRoll),157+140*(x*sinRoll-tilt*cosRoll),y*sinPitch+z*cosPitch];
+}
+const coord=(x,y)=>x.toFixed(1)+' '+y.toFixed(1);
+function frontLine(points){
+ let path='',prior=null;
+ for(const p of points){
+  if(prior&&(prior[2]<0)!==(p[2]<0)){
+   const mix=prior[2]/(prior[2]-p[2]);
+   path+=(p[2]<0?'L':'M')+coord(prior[0]+mix*(p[0]-prior[0]),prior[1]+mix*(p[1]-prior[1]));
+  }
+  if(p[2]>=0)path+=(prior?'L':'M')+coord(p[0],p[1]);
+  prior=p;
+ }
+ return path;
+}
+const points=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n));
+worldLatitudes.setAttribute('d',Array.from({length:9},(_,i)=>{
+ const lat=(i-4)*turn/24;
+ return frontLine(points(48,f=>worldPoint((f-.5)*turn,lat)));
+}).join(''));
+function paintWorld(angle){
+ worldMeridians.setAttribute('d',Array.from({length:14},(_,i)=>{
+  const lon=angle+i*turn/14;
+  return frontLine(points(24,f=>worldPoint(lon,(f-.5)*Math.PI)));
+ }).join(''));
+ for(const {lon,lat,dot} of beacons){
+  const [x,y,z]=worldPoint(lon+angle,lat);
+  dot.setAttribute('opacity',Math.max(0,Math.min(1,z*5)).toFixed(2));
+  if(z>0){dot.setAttribute('cx',x.toFixed(1));dot.setAttribute('cy',y.toFixed(1));}
+ }
+}
+let globeFrame=0,globeLast=null,globeAngle=.3;
+function globeVisible(){
+ return !document.hidden&&!reduceMotion.matches&&currentPage==='rack'&&!el('health-home').hidden&&el('night-view').hidden;
+}
+function globeTick(now){
+ globeFrame=0;
+ if(!globeVisible()){globeLast=null;return;}
+ if(globeLast===null)globeLast=now;
+ else if(now-globeLast>=39){
+  globeAngle=(globeAngle+Math.min(100,now-globeLast)*turn/38000)%turn;
+  globeLast=now;paintWorld(globeAngle);
+ }
+ globeFrame=requestAnimationFrame(globeTick);
+}
+function syncGlobeMotion(){
+ if(globeVisible()){if(!globeFrame)globeFrame=requestAnimationFrame(globeTick);}
+ else{if(globeFrame)cancelAnimationFrame(globeFrame);globeFrame=0;globeLast=null;}
+}
+paintWorld(globeAngle);
+document.addEventListener('visibilitychange',syncGlobeMotion);
+if(reduceMotion.addEventListener)reduceMotion.addEventListener('change',syncGlobeMotion);
+else reduceMotion.addListener(syncGlobeMotion);
+
 function syncRackDial(score){
  const face=el('main-instrument');
  if(!face.firstChild)face.append(instrument(null,true));
@@ -1206,7 +1267,7 @@ function wakeNight(reset=true){
  if(reset)lastInput=performance.now();
  if(el('night-view').hidden)return;
  const hadFocus=document.activeElement===el('night-wake');
- el('night-view').hidden=true;
+ el('night-view').hidden=true;syncGlobeMotion();
  if(hadFocus)el('title').focus();
 }
 function tickNight(now=performance.now()){
@@ -1214,7 +1275,7 @@ function tickNight(now=performance.now()){
   wakeNight(false);return;
  }
  if(now-lastInput<nightWait||document.hidden||modalOpen()||!el('night-view').hidden)return;
- el('night-view').hidden=false;el('night-wake').focus();
+ el('night-view').hidden=false;syncGlobeMotion();el('night-wake').focus();
 }
 function markRackInput(event){
  if(event.isTrusted)lastInput=performance.now();
@@ -1302,26 +1363,49 @@ function paintHealth(){
  el('health-summary').textContent=(switchLive?'':'Demo · ')+(activeFaults[0]||(unknown?'Full rack health needs live Pi and TARDIS readings.':'All monitored checks are within limits.'))+
   (activeFaults.length>1?' · +'+(activeFaults.length-1)+' more':'')+(unknown&&activeFaults.length?' · Some readings unavailable':'');
  if(el('health-details').hidden)return;
- const panel=el('health-readings'), scroll=panel.scrollTop;
- panel.textContent='';
  if(appFaults.length)groups.push({title:'Panel alerts',rows:appFaults.map(label=>({label,value:'Needs attention',tone:'warning'}))});
- for(const group of groups){
-  const card=document.createElement('div');card.className='card';
-  const title=document.createElement('h3');title.textContent=group.title;
-  const list=document.createElement('dl');
-  for(const row of [...group.rows,...(group.extra||[])]){
-   const line=document.createElement('div');line.className='line';
-   const key=document.createElement('dt'),value=document.createElement('dd');key.textContent=row.label;value.textContent=row.value;
-   if(row.tone==='warning'||row.tone==='critical'){value.className='metric-issue';value.textContent+=' · '+row.tone;}
-   if(row.usage){const dial=document.createElement('span');dial.className='metric-dial';dial.append(instrument(row.percent));value.append(dial);}
-   line.append(key,value);list.append(line);
-  }
-  card.append(title,list);panel.append(card);
- }
- panel.scrollTop=scroll;
+ updateHealthReadings(groups);
 }
-el('health-open').onclick=()=>{el('health-home').hidden=true;el('health-details').hidden=false;paintHealth();el('health-back').focus()};
-el('health-back').onclick=()=>{el('health-details').hidden=true;el('health-home').hidden=false;el('health-open').focus()};
+let healthShape='',readingNodes=[];
+function updateHealthReadings(groups){
+ const panel=el('health-readings');
+ const sets=groups.map(group=>[...group.rows,...(group.extra||[])]);
+ const shape=JSON.stringify(groups.map((group,i)=>[group.title,sets[i].map(row=>[row.label,!!row.usage])]));
+ // Keep the same scroll surface and rows through normal telemetry updates.
+ if(shape!==healthShape){
+  const scroll=panel.scrollTop,fragment=document.createDocumentFragment();
+  readingNodes=groups.map((group,i)=>{
+   const card=document.createElement('div');card.className='card';
+   const title=document.createElement('h3');title.textContent=group.title;
+   const list=document.createElement('dl');
+   const nodes=sets[i].map(row=>{
+    const line=document.createElement('div');line.className='line';
+    const key=document.createElement('dt'),value=document.createElement('dd');
+    key.textContent=row.label;
+    const label=document.createElement('span');value.append(label);
+    const dial=row.usage?document.createElement('span'):null;
+    if(dial){dial.className='metric-dial';value.append(dial);}
+    line.append(key,value);list.append(line);
+    return {value,label,dial,percent:undefined};
+   });
+   card.append(title,list);fragment.append(card);return nodes;
+  });
+  panel.textContent='';panel.append(fragment);panel.scrollTop=scroll;
+  healthShape=shape;
+ }
+ sets.forEach((rows,i)=>rows.forEach((row,j)=>{
+  const node=readingNodes[i][j],issue=row.tone==='warning'||row.tone==='critical';
+  const label=row.value+(issue?' · '+row.tone:'');
+  if(node.label.textContent!==label)node.label.textContent=label;
+  node.value.classList.toggle('metric-issue',issue);
+  if(node.dial && node.percent!==(row.percent??null)){
+   node.percent=row.percent??null;
+   node.dial.textContent='';node.dial.append(instrument(row.percent));
+  }
+ }));
+}
+el('health-open').onclick=()=>{el('health-home').hidden=true;el('health-details').hidden=false;syncGlobeMotion();paintHealth();el('health-back').focus()};
+el('health-back').onclick=()=>{el('health-details').hidden=true;el('health-home').hidden=false;syncGlobeMotion();el('health-open').focus()};
 async function refreshHealth(){
  const abort=new AbortController(), timer=setTimeout(()=>abort.abort(),12000);
  try{

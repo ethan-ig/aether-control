@@ -35,6 +35,8 @@ script = r"""(async()=>{
    check('right swipe navigates left',by('title').textContent==='Rack overview');
    emit('pointerdown',400,120);emit('pointerup',390,220);
    check('vertical drag does not navigate',by('title').textContent==='Rack overview');
+   emit('pointerdown',400,120);emit('pointermove',406,157);emit('pointerup',275,165);
+   check('a vertical scroll stays vertical even if the finger drifts',by('title').textContent==='Rack overview');
    emit('pointerdown',400,210);emit('pointercancel',330,214);emit('pointerup',280,215);
    check('cancelled swipe does not navigate',by('title').textContent==='Rack overview');
    nav('system');by('flip-display').click();
