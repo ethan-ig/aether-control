@@ -45,8 +45,62 @@ script = r"""(async()=>{
    const emit=(name,x,y,target=main)=>{const e=new Event(name,{bubbles:true});Object.assign(e,{isPrimary:true,button:0,pointerId:9,clientX:x,clientY:y});target.dispatchEvent(e)};
    emit('pointerdown',400,210);emit('pointerup',280,215);
    check('left swipe navigates right',by('title').textContent==='Services');
+   const stage=by('page-stage'), rack=by('rack'), services=by('services');
+   check('left swipe starts both animations',stage.dataset.slide==='next' &&
+     !rack.hidden&&!services.hidden && getComputedStyle(rack).animationName==='swipe-out' &&
+     getComputedStyle(services).animationName==='swipe-in' &&
+     getComputedStyle(services).getPropertyValue('--slide-from').trim()==='100%');
+   check('outgoing page cannot receive input',rack.getAttribute('aria-hidden')==='true' &&
+     rack.hasAttribute('inert') && getComputedStyle(rack).pointerEvents==='none');
+   check('animation stage prevents horizontal overflow',document.documentElement.scrollWidth<=innerWidth);
+   await wait(400);
+   check('completed swipe cleans up the old page',rack.hidden&&!rack.hasAttribute('inert') &&
+     !stage.dataset.slide&&!services.hidden&&fit());
    emit('pointerdown',270,210);emit('pointerup',405,213);
    check('right swipe navigates left',by('title').textContent==='Rack overview');
+   check('reverse swipe uses the opposite direction',stage.dataset.slide==='previous' &&
+     getComputedStyle(rack).getPropertyValue('--slide-from').trim()==='-100%');
+   emit('pointerdown',400,210);emit('pointerup',280,215);
+   check('rapid reverse leaves exactly one departing page',stage.dataset.slide==='next' &&
+     stage.querySelectorAll('.swipe-out').length===1&&!services.hasAttribute('inert'));
+   nav('rack');
+   check('direct navigation interrupts without leaving an overlay',!stage.dataset.slide &&
+     services.hidden&&!rack.hasAttribute('inert')&&fit());
+   Object.defineProperty(reduceMotion,'matches',{configurable:true,value:true});
+   emit('pointerdown',400,210);emit('pointerup',280,215);
+   check('reduced motion switches without animating',rack.hidden&&!services.hidden&&!stage.dataset.slide);
+   delete reduceMotion.matches;
+   nav('rack');
+   const localX=stage.clientWidth;
+   const rackLeft=()=>rack.getBoundingClientRect().left-stage.getBoundingClientRect().left;
+   emit('pointerdown',500,220);emit('pointermove',455,221);
+   check('drag reveals the next page without selecting it',stage.dataset.phase==='drag' &&
+     by('title').textContent==='Rack overview'&& !services.hidden&&services.hasAttribute('inert') &&
+     Math.abs(rackLeft()+45)<1);
+   emit('pointermove',405,221);
+   check('drag follows the new finger position one-to-one '+rackLeft()+' / '+(services.getBoundingClientRect().left-stage.getBoundingClientRect().left)+' / '+services.getBoundingClientRect().width,Math.abs(rackLeft()+95)<1 &&
+     Math.abs(services.getBoundingClientRect().left-stage.getBoundingClientRect().left-(localX-95))<1);
+   await wait(125);
+   emit('pointerup',405,221);
+   check('short held drag starts a return',stage.dataset.phase==='return'&&by('title').textContent==='Rack overview');
+   await wait(265);
+   check('return hides the unselected page',services.hidden&&!stage.dataset.phase&&Math.abs(rackLeft())<1);
+   emit('pointerdown',520,220);emit('pointermove',475,222);emit('pointerup',475,222);
+   check('a quick short flick commits',stage.dataset.phase==='commit'&&by('title').textContent==='Services');
+   nav('rack');
+   emit('pointerdown',650,220);emit('pointermove',650-localX*.35,221);
+   await wait(120);
+   emit('pointerup',650-localX*.35,221);
+   const slowTime=parseInt(stage.style.getPropertyValue('--slide-time'),10);
+   check('a long slow drag still commits',stage.dataset.phase==='commit'&&slowTime>0);
+   nav('rack');
+   emit('pointerdown',650,220);emit('pointermove',650-localX*.35,221);emit('pointerup',650-localX*.35,221);
+   const fastTime=parseInt(stage.style.getPropertyValue('--slide-time'),10);
+   check('faster release settles sooner from the same distance',fastTime<slowTime&&fastTime>=105);
+   nav('rack');
+   emit('pointerdown',500,220);emit('pointermove',400,221);emit('pointercancel',400,221);
+   check('cancelling a tracked drag never navigates',stage.dataset.phase==='return'&&by('title').textContent==='Rack overview');
+   nav('rack');
    emit('pointerdown',400,120);emit('pointerup',390,220);
    check('vertical drag does not navigate',by('title').textContent==='Rack overview');
    emit('pointerdown',400,120);emit('pointermove',406,157);emit('pointerup',275,165);
@@ -57,7 +111,7 @@ script = r"""(async()=>{
    check('rotation applies',document.body.classList.contains('panel-flipped')&&fit());
    nav('activity');
    emit('pointerdown',260,210);emit('pointerup',390,210);
-   check('flipped visual left swipe advances',by('title').textContent==='System');
+   check('flipped visual left swipe advances',by('title').textContent==='System'&&stage.dataset.slide==='next');
    emit('pointerdown',400,210);emit('pointerup',270,210);
    check('flipped visual right swipe moves back',by('title').textContent==='Activity');
    nav('system');by('flip-display').click();nav('rack');
@@ -104,7 +158,7 @@ def loaded(ok):
     def finish():
         print("CAPTURE", w.grab().save(os.environ["TEST_SCREENSHOT"]), flush=True)
         slicer.app.exit(0)
-    qt.QTimer.singleShot(6800, finish)
+    qt.QTimer.singleShot(8150, finish)
 
 w.connect("loadFinished(bool)", loaded)
 w.setUrl(Path("panels/Aether-Control-v2-Preview.html").resolve().as_uri())

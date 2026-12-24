@@ -15,5 +15,5 @@ for width in 800 1024; do
     --disable-loadable-modules --disable-scripted-loadable-modules \
     --python-script tests/qt_v2_snapshot.py >"$tmp/$width.log" 2>&1 || { tail -c 3000 "$tmp/$width.log"; exit 1; }
   grep -oE 'AETHER_V2_RESULT [^"]+' "$tmp/$width.log" | tail -1
-  grep -q "AETHER_V2_RESULT $width $height PASS 36" "$tmp/$width.log" || { tail -c 3000 "$tmp/$width.log"; exit 1; }
+  grep -q "AETHER_V2_RESULT $width $height PASS 52" "$tmp/$width.log" || { tail -c 3000 "$tmp/$width.log"; exit 1; }
 done
