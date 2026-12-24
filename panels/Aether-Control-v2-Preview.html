@@ -348,6 +348,53 @@ body[data-alarm=critical] .instrument .needle{stroke:#fff0ca;filter:drop-shadow(
 body[data-alarm=critical] .gauge .rotor-light{stroke:#ffb277;filter:drop-shadow(0 0 4px #ff280d)}
 body[data-alarm=critical] .console-glyphs .scanner-sweep{stroke:#ff8458}
 
+/* Phase array: cyan phosphor behind the instruments; amber is a cosmetic accent. */
+.health-console{--phosphor:#70dbff;--phosphor-deep:#146bc8;--trim:#ffc886;
+ background:radial-gradient(ellipse at 50% 46%,#102e66 0,#07152d 51%,#040a16 88%);
+ border-color:#4196bc;box-shadow:inset 0 0 0 4px #030b19,inset 0 0 27px #002c66,0 0 18px #0b74c429}
+.health-console::before{border-color:#8edbff35;opacity:.78;background:
+ radial-gradient(ellipse at 50% 44%,transparent 42%,#01041086 91%),
+ repeating-linear-gradient(0deg,transparent 0 3px,#6bc9ff14 3px 4px)}
+.console-glyphs #phase-glass{color:var(--phosphor-deep)}
+.console-glyphs .phase-lens{opacity:.8}
+.console-glyphs .world-grid{color:var(--phosphor);opacity:.68}
+.world-grid .world-meridians{opacity:.83}
+.world-grid .world-latitudes{opacity:.67}
+.phase-array{color:var(--phosphor);stroke:currentColor}
+.phase-array .phase-rail{stroke-width:.78;opacity:.5}
+.phase-array .phase-ticks{stroke-width:2.4;stroke-dasharray:.55 2.45;opacity:.56}
+.phase-array .phase-track{transform-origin:400px 157px;animation:phase-turn 51s linear infinite}
+.phase-array .phase-track-reverse{animation-direction:reverse;animation-duration:74s}
+.phase-array .phase-trace{stroke-width:2.6;stroke-dasharray:12 20 3 65;opacity:.66;stroke-linecap:butt}
+.phase-array .phase-trim{color:var(--trim);stroke:currentColor;opacity:.9}
+.phase-array .phase-flare{fill:currentColor;stroke:none}
+.phase-array .phase-cross{opacity:.45}
+.console-glyphs .scanner-sweep{stroke:var(--phosphor)}
+.console-glyphs .scan-band{stroke-width:15;stroke-opacity:.19}
+.console-glyphs .scan-edge{stroke-width:1.3;stroke-opacity:.84}
+.health-console .readout dl{background:#030a178c;border-color:#67b7e05e}
+.health-console .readout .line{border-color:#529ac34d}
+.health-console .module-id{color:var(--phosphor)}
+.health-console .module-id span:last-child{color:var(--trim);border-color:var(--trim)}
+.health-console .health-center h2{color:#d8f6ff;text-shadow:0 0 12px #4eb3ff80}
+.health-console .gauge{background:radial-gradient(ellipse,#071526f2 0 47%,#113e67cc 48% 52%,#78ceee69 53% 54%,#0a233abf 55% 62%,#4075a271 63% 66%,transparent 67%)}
+.health-console .gauge-label span{color:var(--trim);border-color:#dcb77f94}
+.health-console .rotor-rail{stroke:var(--phosphor);opacity:.78}
+.health-console .rotor-lens{stroke:var(--phosphor)}
+.health-console.rotor-running .phase-track .phase-trace{opacity:1;stroke-width:3.3}
+body[data-alarm=critical] .health-console{--phosphor:#ff7956;--phosphor-deep:#be2117;--trim:#ffb383;
+ background:radial-gradient(ellipse at 50% 42%,#a51b10 0,#530709 47%,#200306 90%);border-color:#f04c36;box-shadow:inset 0 0 0 4px #2b0508,inset 0 0 30px #4b0407,0 0 20px #e62e2c38}
+body[data-alarm=critical] .health-console::before{border-color:#ff684149;background:
+ radial-gradient(ellipse at 50% 44%,transparent 42%,#1902038c 91%),
+ repeating-linear-gradient(0deg,transparent 0 3px,#ff78541a 3px 4px)}
+body[data-alarm=critical] .health-console .phase-array .phase-track{animation-play-state:paused}
+body[data-alarm=critical] .health-console .health-center h2{color:#fff0cf;text-shadow:0 0 12px #ff4d3680}
+body[data-alarm=critical] .health-console .readout dl{background:#240204a8;border-color:#e75b46}
+body[data-alarm=critical] .health-console .readout .line{border-color:#e4594357}
+body[data-alarm=critical] .health-console .gauge{background:radial-gradient(ellipse,#2b0709f2 0 47%,#662018d9 48% 52%,#ff805694 53% 54%,#5c1013d6 55% 62%,#f44e3577 63% 66%,transparent 67%)}
+@keyframes phase-turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.phase-array .phase-track{animation:none}}
+
 /* Event playback and the quiet, touch-safe night screen. */
 #flight-view{min-width:0}
 .flight-incident-bar,.flight-step{display:flex;align-items:center;justify-content:space-between;gap:6px}
@@ -383,7 +430,26 @@ background:transparent;box-shadow:none;padding:0;color:#8aa7b7}
 <section id="rack" class="page">
 <div class="card health-console" id="health-home">
  <svg class="console-glyphs" aria-hidden="true" focusable="false" viewBox="0 0 800 330" preserveAspectRatio="xMidYMid slice" fill="none" stroke-linecap="round">
-  <defs><clipPath id="console-world-mask"><ellipse cx="400" cy="157" rx="167" ry="141"/></clipPath></defs>
+  <defs>
+   <clipPath id="console-world-mask"><ellipse cx="400" cy="157" rx="167" ry="141"/></clipPath>
+   <radialGradient id="phase-glass"><stop offset=".12" stop-color="currentColor" stop-opacity=".38"/><stop offset=".73" stop-color="currentColor" stop-opacity=".12"/><stop offset="1" stop-color="currentColor" stop-opacity=".02"/></radialGradient>
+  </defs>
+  <ellipse class="phase-lens" cx="400" cy="157" rx="240" ry="161" fill="url(#phase-glass)"/>
+  <g class="phase-array">
+   <path class="phase-cross" d="M33 34h105l25 18h51m372 0h51l25-18h105M33 287h101l30-18h50m372 0h50l30 18h101 M400 0v330 M207 157h386" stroke-dasharray="3 5"/>
+   <ellipse class="phase-rail" cx="400" cy="157" rx="264" ry="89" transform="rotate(-22 400 157)"/>
+   <ellipse class="phase-rail" cx="400" cy="157" rx="257" ry="95" transform="rotate(21 400 157)" stroke-dasharray="42 5 1 5"/>
+   <ellipse class="phase-ticks" cx="400" cy="157" rx="194" ry="153" pathLength="216"/>
+   <g class="phase-track">
+    <circle class="phase-trace" cx="400" cy="157" r="149" pathLength="100"/>
+    <circle class="phase-flare" cx="400" cy="8" r="2.5"/>
+   </g>
+   <g class="phase-track phase-track-reverse phase-trim">
+    <circle class="phase-trace" cx="400" cy="157" r="136" pathLength="100" stroke-dashoffset="21"/>
+    <path class="phase-flare" d="M400 16l4 5-4 5-4-5z"/>
+   </g>
+   <path class="phase-trim" d="M29 34l4-4 4 4-4 4zm734 0l4-4 4 4-4 4zM29 287l4-4 4 4-4 4zm734 0l4-4 4 4-4 4z" fill="currentColor"/>
+  </g>
   <g class="orbit">
    <ellipse cx="400" cy="158" rx="288" ry="128" transform="rotate(-8 400 158)"/>
    <path d="M0 270h117l44-36h76m333-152h79l45-28h106M0 55h64l25 31m711 151h-70l-34-11"/>
@@ -395,7 +461,10 @@ background:transparent;box-shadow:none;padding:0;color:#8aa7b7}
     <path class="world-latitudes" id="world-latitudes"/>
     <path class="world-meridians" id="world-meridians"/>
     <g id="world-beacons" stroke="#76cbff" fill="#122d50" stroke-width="1.3"/>
-    <path class="scanner-sweep" d="M226 66H574" stroke-width="2"/>
+    <g class="scanner-sweep">
+     <path class="scan-band" d="M226 59H574"/>
+     <path class="scan-edge" d="M226 66H574"/>
+    </g>
    </g>
   </g>
   <g class="oracle-ring" transform="translate(132 54) rotate(-23) scale(1.00)" stroke="currentColor"><g class="glyph-motion">

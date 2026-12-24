@@ -27,6 +27,20 @@ script = r"""(async()=>{
  try{
    check('exact viewport',innerWidth===WIDTH&&innerHeight===HEIGHT);
    check('rack fits',fit()&&by('title').textContent==='Rack overview');
+   const tracks=[...document.querySelectorAll('.phase-track')];
+   check('phase array is decorative and counter-rotates',tracks.length===2 &&
+      tracks[0].closest('svg').getAttribute('aria-hidden')==='true' &&
+      getComputedStyle(tracks[0]).animationDirection==='normal' &&
+      getComputedStyle(tracks[1]).animationDirection==='reverse');
+   const normalPhosphor=getComputedStyle(by('health-home')).getPropertyValue('--phosphor').trim();
+   document.body.dataset.alarm='critical';
+   check('critical phase array is scarlet and stops rotating',
+      getComputedStyle(by('health-home')).getPropertyValue('--phosphor').trim()==='#ff7956' &&
+      tracks.every(track=>getComputedStyle(track).animationPlayState==='paused'));
+   document.body.dataset.alarm='normal';
+   check('phase array returns to blue',normalPhosphor==='#70dbff' &&
+      getComputedStyle(by('health-home')).getPropertyValue('--phosphor').trim()===normalPhosphor &&
+      tracks.every(track=>getComputedStyle(track).animationPlayState==='running'));
    const main=document.querySelector('main');
    const emit=(name,x,y,target=main)=>{const e=new Event(name,{bubbles:true});Object.assign(e,{isPrimary:true,button:0,pointerId:9,clientX:x,clientY:y});target.dispatchEvent(e)};
    emit('pointerdown',400,210);emit('pointerup',280,215);
