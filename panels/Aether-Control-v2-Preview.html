@@ -299,45 +299,49 @@ header h1{margin-top:0;color:#f9f4df}
 @media(prefers-reduced-motion:reduce){.oracle-ring .glyph-motion,.console-glyphs .orbit{animation:none}}
 
 /* The full console changes state, not only the dial. Red is steady, never flashing. */
-#red-alert{color:#fff4ec;background:#7e2524;border:1px solid #ff9d82;box-shadow:0 0 11px #fb503070}
-#red-alert::before{background:#ffc2a3;border-color:#ffd9bc}
+#red-alert{color:#fff4ec;background:#9d100f;border:1px solid #ff5a3c;box-shadow:0 0 11px #ff2d1c85}
+#red-alert::before{background:#ff9b74;border-color:#ffd9bc}
 body[data-alarm=critical]{
- --bg:#170b10;--panel:#281317;--line:#653338;--fg:#fff4ec;--muted:#edc6bf;--ice:#ffc3aa;--good:#ffdec6;--warn:#ffb69e;
- background:radial-gradient(ellipse at 50% -20%,#662222,#2d1018 47%,#15090d 100%)
+ --bg:#120406;--panel:#260709;--line:#791817;--fg:#fff4ec;--muted:#edc6bf;--ice:#ffc3aa;--good:#ffdec6;--warn:#ffb69e;
+ background:radial-gradient(ellipse at 50% -20%,#690b0a,#290709 47%,#0e0305 100%)
 }
 body[data-alarm=critical] #mode-badge{display:none}
 body[data-alarm=critical] header .kicker,body[data-alarm=critical] .health-center .kicker{color:#ffbaa4}
-body[data-alarm=critical] .shell aside{background:linear-gradient(#552322,#291319);border-color:#9d5550;box-shadow:0 -6px 21px #11030787}
-body[data-alarm=critical] .shell aside button{background:linear-gradient(#6d3935,#432124 57%,#33181f 58%);border-color:#ac645f;box-shadow:inset 0 1px #ffd0be55,inset 0 -3px #28121d}
-body[data-alarm=critical] .shell aside nav button[aria-current=page]{background:linear-gradient(#ffd3a5,#cf8867);border-color:#ffd8b6;color:#28140e;box-shadow:inset 0 1px #ffdfc4,inset 0 -3px #a55e48}
-body[data-alarm=critical] .mark{color:#ffdeca;background:#46231f;border-color:#ac6557;box-shadow:0 0 10px #f6654655}
+body[data-alarm=critical] .shell aside{background:linear-gradient(#630d0d,#260608);border-color:#bb2a20;box-shadow:0 -6px 21px #11030787}
+body[data-alarm=critical] .shell aside button{background:linear-gradient(#7b1916,#480a0c 57%,#320709 58%);border-color:#bc3025;box-shadow:inset 0 1px #ffd0be55,inset 0 -3px #260507}
+body[data-alarm=critical] .shell aside nav button[aria-current=page]{background:linear-gradient(#ffd0b2,#fa5736);border-color:#ffd8b6;color:#28140e;box-shadow:inset 0 1px #ffdfc4,inset 0 -3px #a55e48}
+body[data-alarm=critical] .mark{color:#ffdeca;background:#4b100f;border-color:#ce3828;box-shadow:0 0 10px #f6654655}
 body[data-alarm=critical] .glass{fill:#ffd4b6;stroke:#ffe4c9;filter:drop-shadow(0 0 2px #fc6a45)}
 body[data-alarm=critical] .mullion{stroke:#8b4235}
 body[data-alarm=critical] .brand p,body[data-alarm=critical] .readout .readout-state,body[data-alarm=critical] .readout dt,body[data-alarm=critical] .trace-caption,body[data-alarm=critical] .signal-board{color:#ecc3bc}
-body[data-alarm=critical] .card,body[data-alarm=critical] .switch-confirm .card{background:linear-gradient(152deg,#3c1e24,#221119);border-color:#965352}
-body[data-alarm=critical] .health-console{background:radial-gradient(ellipse at 50% 40%,#7b3228,#4e1e24 54%,#27121c 94%);border-color:#aa6054;box-shadow:inset 0 0 0 5px #2a141bb0,inset 0 0 22px #16091088}
-body[data-alarm=critical] .health-console::before{background:repeating-linear-gradient(0deg,transparent 0 3px,#ff9b7620 3px 4px)}
-body[data-alarm=critical] .world-grid{color:#ff826b;opacity:.54}
-body[data-alarm=critical] .world-grid g[fill]{stroke:#ffbd9e;fill:#5f2729}
-body[data-alarm=critical] .oracle-ring{color:#ffa37e;opacity:.47}
-body[data-alarm=critical] .oracle-ring g[fill]{fill:#5f2729}
-body[data-alarm=critical] .orbit,body[data-alarm=critical] .scanner-sweep{stroke:#ffb18d}
-body[data-alarm=critical] .gauge{background:radial-gradient(ellipse,#33161b 0 48%,#522427 49% 56%,#d58e7184 57% 58%,#422225 59% 66%,#d08a6b5c 67% 68%,transparent 69%)}
-body[data-alarm=critical] .gauge-label strong{color:#fff1d8;text-shadow:0 0 20px #ff9e66a0}
-body[data-alarm=critical] .gauge-label span{background:#481c23;color:#ffe1b9;border-color:#ff9d7e}
-body[data-alarm=critical] .instrument .bezel,body[data-alarm=critical] .instrument .ring,body[data-alarm=critical] .instrument .ticks{stroke:#e99c83}
-body[data-alarm=critical] .gauge .rotor-rail,body[data-alarm=critical] .gauge .rotor-lens{stroke:#e4a18f}
-body[data-alarm=critical] .gauge .rotor-echo{stroke:#ff9574}
-body[data-alarm=critical] .module-id{color:#ffad96}
+body[data-alarm=critical] .card,body[data-alarm=critical] .switch-confirm .card{background:linear-gradient(152deg,#400b0c,#200508);border-color:#a82821}
+body[data-alarm=critical] .health-console{background:radial-gradient(ellipse at 50% 39%,#c42111,#770e0b 33%,#4e080a 61%,#220509 94%);border-color:#d13528;box-shadow:inset 0 0 0 5px #2a0608b0,inset 0 0 22px #16091088}
+body[data-alarm=critical] .health-console::before{background:repeating-linear-gradient(0deg,transparent 0 3px,#ff694420 3px 4px)}
+body[data-alarm=critical] .world-grid{color:#ff3f23;opacity:.54}
+body[data-alarm=critical] .world-grid g[fill]{stroke:#ffb17e;fill:#6d1110}
+body[data-alarm=critical] .oracle-ring{color:#ff4e30;opacity:.47}
+body[data-alarm=critical] .oracle-ring g[fill]{fill:#6d1110}
+body[data-alarm=critical] .orbit,body[data-alarm=critical] .scanner-sweep{stroke:#ff714a}
+body[data-alarm=critical] .gauge{background:radial-gradient(ellipse,#30070a 0 48%,#601414 49% 56%,#f0573484 57% 58%,#4d0e0f 59% 66%,#f52b205c 67% 68%,transparent 69%)}
+body[data-alarm=critical] .gauge-label strong{color:#fff1d8;text-shadow:0 0 20px #ff4028b0}
+body[data-alarm=critical] .gauge-label span{background:#541311;color:#ffe1b9;border-color:#ff694d}
+body[data-alarm=critical] .instrument .bezel,body[data-alarm=critical] .instrument .ring,body[data-alarm=critical] .instrument .ticks{stroke:#ff7659}
+body[data-alarm=critical] .gauge .rotor-rail,body[data-alarm=critical] .gauge .rotor-lens{stroke:#fa543d}
+body[data-alarm=critical] .gauge .rotor-echo{stroke:#ff5336}
+body[data-alarm=critical] .module-id{color:#ff9b80}
 body[data-alarm=critical] .module-id span:last-child,body[data-alarm=critical] .signal-board{border-color:#e4968070}
-body[data-alarm=critical] .readout dl{background:#200b144a;border-color:#ab6960}
-body[data-alarm=critical] .readout .line{border-color:#a9555c60}
+body[data-alarm=critical] .readout dl{background:#10000365;border-color:#d04b3a}
+body[data-alarm=critical] .readout .line{border-color:#c3342e70}
 body[data-alarm=critical] .trace-grid{stroke:#c785795c}
 body[data-alarm=critical] .trace-line{stroke:#ffc2a1}
-body[data-alarm=critical] button,body[data-alarm=critical] .health-console button{background:linear-gradient(#774239,#4b262b);border-color:#be7771;color:#fff1df}
-body[data-alarm=critical] .fascia-controls #rotor-test:not([data-testing=true]){background:linear-gradient(#774239,#4b262b);border-color:#be7771}
-body[data-alarm=critical] .status,body[data-alarm=critical] .status[data-tone]{background:#442027;border-color:#a86159;color:#ffd6be}
+body[data-alarm=critical] button,body[data-alarm=critical] .health-console button{background:linear-gradient(#861f19,#480a0d);border-color:#e74d38;color:#fff1df}
+body[data-alarm=critical] .fascia-controls #rotor-test:not([data-testing=true]){background:linear-gradient(#861f19,#480a0d);border-color:#e74d38}
+body[data-alarm=critical] .status,body[data-alarm=critical] .status[data-tone]{background:#530e10;border-color:#cc392e;color:#ffd6be}
 body[data-alarm=critical] .health-center .subtle,body[data-alarm=critical] .tape,body[data-alarm=critical] .tape strong,body[data-alarm=critical] .tape strong::before{color:#f1c7b7}
+
+body[data-alarm=critical] .instrument .needle{stroke:#fff0ca;filter:drop-shadow(0 0 4px #ff4028)}
+body[data-alarm=critical] .gauge .rotor-light{stroke:#ffb277;filter:drop-shadow(0 0 4px #ff280d)}
+body[data-alarm=critical] .console-glyphs .scanner-sweep{stroke:#ff8458}
 </style></head>
 <body>
 <div class="shell">
