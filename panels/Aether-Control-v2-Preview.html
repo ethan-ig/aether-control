@@ -281,6 +281,19 @@ header h1{margin-top:0;color:#f9f4df}
 .health-console[data-link=live] .rotor-lens{stroke:#a7d9c2;opacity:.56}
 .health-console.rotor-running .rotor-light{animation:rotor-traverse 1.65s cubic-bezier(.23,.62,.34,1) 1}
 .health-console.rotor-running .rotor-echo{animation:rotor-traverse 1.65s cubic-bezier(.23,.62,.34,1) 1 .11s}
+/* A continuous lamp sweep indicates a fresh, active migration, not disk speed. */
+body:not([data-alarm=critical]) #health-home:not([data-rotor-test]) .gauge[data-migration-moving] .rotor-light{
+ animation:migration-rotor 2.8s linear infinite;opacity:.94
+}
+body:not([data-alarm=critical]) #health-home:not([data-rotor-test]) .gauge[data-migration-moving] .rotor-echo{
+ animation:migration-rotor 2.8s linear infinite;animation-delay:-.17s;opacity:.66
+}
+@keyframes migration-rotor{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
+@media (prefers-reduced-motion:reduce){
+ body:not([data-alarm=critical]) #health-home:not([data-rotor-test]) .gauge[data-migration-moving] .rotor-light,
+ body:not([data-alarm=critical]) #health-home:not([data-rotor-test]) .gauge[data-migration-moving] .rotor-echo{animation:none;opacity:0}
+ body:not([data-alarm=critical]) .gauge[data-migration-moving] .rotor-lens{opacity:.8;stroke:#ffebb5}
+}
 @keyframes rotor-traverse{0%{stroke-dashoffset:16;opacity:0}15%{opacity:1}72%{opacity:.9}100%{stroke-dashoffset:-86;opacity:0}}
 .fascia-controls{display:flex;align-items:center;justify-content:center;gap:6px}
 .fascia-controls #rotor-test{min-width:78px;padding-inline:8px;margin-left:5px;background:linear-gradient(#364e50,#132e3b);color:#fff2bb;font:700 11px var(--mono);letter-spacing:.03em;border-color:#aa9d73}
@@ -1306,6 +1319,7 @@ let rotorTimer=0, rotorTesting=false;
 function stopRotor(){
  clearTimeout(rotorTimer);rotorTimer=0;rotorTesting=false;
  el('health-home').classList.remove('rotor-running');
+ el('health-home').removeAttribute('data-rotor-test');
  el('rotor-test').dataset.testing='false';
  el('rotor-test').textContent='Lamp test';
 }
@@ -1313,6 +1327,7 @@ function sweepRotor(isTest=false){
  if(rotorTesting&&!isTest)return;
  clearTimeout(rotorTimer);rotorTesting=isTest;
  const consolePanel=el('health-home');
+ consolePanel.toggleAttribute('data-rotor-test',isTest);
  consolePanel.classList.remove('rotor-running');
  void consolePanel.offsetWidth;
  consolePanel.classList.add('rotor-running');
@@ -1502,7 +1517,7 @@ function paintMigrationDial(gauge){
  migrationToggle.textContent='Migration dial '+(migrationEnabled?'on':'off');
  migrationToggle.setAttribute('aria-pressed',String(migrationEnabled));
  if(!migrationEnabled||!migrationPhases[phase]||ended){
-  delete gauge.dataset.migration;el('dial-kicker').textContent='Overall rack health';
+  delete gauge.dataset.migration;gauge.removeAttribute('data-migration-moving');el('dial-kicker').textContent='Overall rack health';
   return;
  }
  const pct=Number.isFinite(migration.percentage)?migration.percentage:null;
@@ -1520,6 +1535,7 @@ function paintMigrationDial(gauge){
  else if(phase==='failed')details.push('Check migration journal on TARDIS');
  else if(phase==='complete')details.push('Verified · returning to rack health');
  gauge.dataset.migration=phase;
+ gauge.toggleAttribute('data-migration-moving',!stale&&(phase==='copying'||phase==='verifying'));
  gauge.setAttribute('aria-label',label+' · '+value+(stale?' · stale':''));
  el('dial-kicker').textContent='TARDIS disk migration';
  el('health-score').textContent=value;
