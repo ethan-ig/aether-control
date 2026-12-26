@@ -30,17 +30,14 @@ and System.
   is not bundled or streamed. Mute can be toggled independently.
 - The standalone HTML uses demo data, not the local APIs.
 
-### Incident playback and Night Watch
+### Incident playback
 - **Activity → Flight Recorder** keeps the last six critical incidents in
   this browser, with up to twelve preceding polls, a fault snapshot,
   and the first few following polls while the kiosk is open. It preserves
   unavailable values as gaps and labels an unverified recovery. It does
   not collect anything when the browser is closed. Clearing browser site
   storage removes the saved incidents.
-- **System → Night Watch** (on by default in the kiosk) dims the page after
-  one minute of inactivity. Tap once to wake without activating a control.
-  Critical alerts lift the dim layer even with sound muted. This controls
-  the page, not the physical monitor backlight.
+See [TARDIS migration dial setup](TARDIS-Migration-Dial.md) to temporarily show live copy and verification progress.
 
 ### Enable Overworld telemetry
 The Pi reports its own metrics automatically. Once Proxmox is online, add

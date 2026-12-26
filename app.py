@@ -16,10 +16,11 @@ from flask import Flask, jsonify, redirect, request, send_from_directory
 from db import EventLog
 from govee import GoveeClient, GoveeError
 from rack_health import overworld_snapshot
+from migration_progress import read_progress
 
 load_dotenv()
 
-APP_VERSION = "2.0-preview.18"
+APP_VERSION = "2.0-preview.19"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 PREVIOUS_HEAD_FILE = os.path.join(DATA_DIR, "previous-update-head")
@@ -445,6 +446,15 @@ def _v2_local_request():
         return urlsplit("//" + request.host).hostname in {"127.0.0.1", "::1", "localhost"}
     except ValueError:
         return False
+
+
+@app.get("/api/v2/migration")
+def v2_migration():
+    if not _v2_local_request():
+        return jsonify({"ok": False}), 403
+    result = jsonify(read_progress())
+    result.headers["Cache-Control"] = "no-store"
+    return result
 
 
 @app.get("/api/v2/rack-health")

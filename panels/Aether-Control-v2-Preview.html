@@ -407,7 +407,7 @@ body[data-alarm=critical] .health-console .gauge{background:radial-gradient(elli
 @keyframes phase-turn{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.phase-array .phase-track{animation:none}}
 
-/* Event playback and the quiet, touch-safe night screen. */
+/* Event playback. */
 #flight-view{min-width:0}
 .flight-incident-bar,.flight-step{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .flight-incident-bar{margin-top:7px}
@@ -422,14 +422,10 @@ body[data-alarm=critical] .health-console .gauge{background:radial-gradient(elli
 .flight-step{margin-top:3px}
 #flight-empty{margin:13px 0 7px}
 #flight-storage-note{margin-top:4px;color:var(--muted);font-size:11px}
-#night-view{position:fixed;top:0;bottom:0;left:0;right:0;z-index:10;background:#000d;display:grid;place-items:center}
-#night-wake{display:grid;place-items:center;align-content:center;gap:7px;width:100%;height:100%;border:0;border-radius:0;
-background:transparent;box-shadow:none;padding:0;color:#8aa7b7}
-#night-wake strong{font:700 15px var(--mono);letter-spacing:.17em}
-#night-wake span{font:550 11px var(--mono);color:#8297a1}
-#night-wake:focus{outline:0}
-#night-wake:focus-visible strong{outline:1px solid #637b85;outline-offset:6px}
 @media(max-width:520px){.flight-stats{grid-template-columns:1fr 1fr}.flight-stats div:last-child{grid-column:1/-1}}
+.gauge[data-migration] .gauge-label strong{font-size:46px}
+.gauge[data-migration=complete] .gauge-label span{color:#b5ffce;border-color:#63db96;background:#153b32}
+.gauge[data-migration=failed] .gauge-label span{color:#ffe1d9;border-color:#ff806a;background:#601e1a}
 </style></head>
 <body>
 <div class="shell">
@@ -523,7 +519,7 @@ background:transparent;box-shadow:none;padding:0;color:#8aa7b7}
  </svg>
  <section class="readout" id="health-overworld" aria-label="TARDIS quick readings"></section>
  <div class="health-center">
-  <p class="kicker">Overall rack health</p><h2>TARDIS TELEMETRY</h2>
+  <p class="kicker" id="dial-kicker">Overall rack health</p><h2>TARDIS TELEMETRY</h2>
   <div class="gauge" id="health-gauge" role="img" aria-label="Rack health unknown">
    <div id="main-instrument"></div>
    <div class="gauge-label"><strong id="health-score">—</strong><span id="health-state">Checking</span></div>
@@ -582,9 +578,9 @@ background:transparent;box-shadow:none;padding:0;color:#8aa7b7}
 <div class="line"><div><h3>Rack connection</h3><p class="subtle">Stale status locks service controls.</p></div><button id="link-control"></button></div>
 <div class="line"><div><h3>USB switchboard</h3><p class="subtle">Simulate a missing switchboard.</p></div><button id="usb-control"></button></div>
 <div class="line"><div><h3>Join Aether</h3><p class="subtle">Test tunnel loss without stopping the world.</p></div><button id="tunnel"></button></div>
-<div class="line"><div><h3>Night Watch</h3><p class="subtle">Dims this console after one minute idle.</p></div><button id="night-toggle" aria-pressed="false">Night Watch off</button></div></div>
+</div>
 <div class="card"><div class="top"><div><h2>Panel settings</h2><p class="subtle" id="update-hint">Rotation affects this panel only.</p></div><div class="buttons">
-<button id="audio-open" type="button">Alert sounds</button><button id="flip-display" type="button">Rotate 180°</button><button id="updater-link" type="button" hidden>Software updates</button>
+<button id="migration-toggle" type="button" aria-pressed="true" hidden>Migration dial on</button><button id="audio-open" type="button">Alert sounds</button><button id="flip-display" type="button">Rotate 180°</button><button id="updater-link" type="button" hidden>Software updates</button>
 </div></div></div>
 </section>
 </div>
@@ -616,7 +612,6 @@ background:transparent;box-shadow:none;padding:0;color:#8aa7b7}
   </div>
  </div>
 </div>
-<div id="night-view" hidden><button id="night-wake" type="button" aria-label="Wake the console"><strong>Night Watch</strong><span>Tap to wake</span></button></div>
 </div>
 <script>
 'use strict';
@@ -873,7 +868,7 @@ applyFlip();
 
 let swipe=null, blockClickUntil=0;
 const gestureSurface=document.querySelector('.shell');
-const modalOpen=()=>!el('switch-confirm').hidden||!el('confirm').hidden||!el('update-dialog').hidden||!el('audio-dialog').hidden||!el('night-view').hidden;
+const modalOpen=()=>!el('switch-confirm').hidden||!el('confirm').hidden||!el('update-dialog').hidden||!el('audio-dialog').hidden;
 function cancelSwipe(animate=false){
  if(swipe?.axis==='horizontal')blockClickUntil=Date.now()+550;
  swipe=null;
@@ -1226,7 +1221,7 @@ function paintWorld(angle){
 }
 let globeFrame=0,globeLast=null,globeAngle=.3;
 function globeVisible(){
- return !document.hidden&&!reduceMotion.matches&&currentPage==='rack'&&!el('health-home').hidden&&el('night-view').hidden;
+ return !document.hidden&&!reduceMotion.matches&&currentPage==='rack'&&!el('health-home').hidden;
 }
 function globeTick(now){
  globeFrame=0;
@@ -1451,45 +1446,6 @@ el('flight-newer').onclick=()=>selectFlight(flightRecords.findIndex(x=>x.at===fl
 el('flight-earlier').onclick=()=>{flightOffset--;renderFlight();};
 el('flight-later').onclick=()=>{flightOffset++;renderFlight();};
 
-// A software veil keeps the touchscreen awake for polling without touching the Pi backlight.
-const nightKey='aether-night-watch-v1', nightWait=60000;
-const nightPref=getPref(nightKey);
-let nightEnabled=nightPref==='on'||(switchLive&&nightPref!=='off'), lastInput=performance.now();
-function paintNightSetting(){
- el('night-toggle').textContent=nightEnabled?'Night Watch on':'Night Watch off';
- el('night-toggle').setAttribute('aria-pressed',String(nightEnabled));
-}
-function wakeNight(reset=true){
- if(reset)lastInput=performance.now();
- if(el('night-view').hidden)return;
- const hadFocus=document.activeElement===el('night-wake');
- el('night-view').hidden=true;syncGlobeMotion();
- if(hadFocus)el('title').focus();
-}
-function tickNight(now=performance.now()){
- if(!nightEnabled||document.body.dataset.alarm==='critical'){
-  wakeNight(false);return;
- }
- if(now-lastInput<nightWait||document.hidden||modalOpen()||!el('night-view').hidden)return;
- el('night-view').hidden=false;syncGlobeMotion();el('night-wake').focus();
-}
-function markRackInput(event){
- if(event.isTrusted)lastInput=performance.now();
-}
-for(const type of ['pointerdown','wheel','keydown'])document.addEventListener(type,markRackInput,{capture:true,passive:true});
-el('night-wake').onclick=event=>{event.stopPropagation();wakeNight();};
-document.addEventListener('keydown',event=>{
- if(el('night-view').hidden)return;
- event.preventDefault();event.stopImmediatePropagation();
- if(event.key!=='Tab'&&!event.ctrlKey&&!event.metaKey&&!event.altKey)wakeNight();
-},true);
-el('night-toggle').onclick=()=>{
- nightEnabled=!nightEnabled;setPref(nightKey,nightEnabled?'on':'off');
- wakeNight();paintNightSetting();
-};
-paintNightSetting();
-setInterval(tickNight,1000);
-
 function healthGroup(title,status,readings,storage=[]){
  const rows=[{label:'Status',value:status.text,tone:status.tone}];
  if(readings){
@@ -1521,6 +1477,69 @@ function healthModel(){
  if(online&&p.storage_error)groups[0].extra=[{label:'Storage',value:'API unavailable',tone:'critical'}];
  return groups;
 }
+const migrationPref='tardis-migration-dial-v1';
+let migrationEnabled=getPref(migrationPref)!=='off', migration=null, migrationLost=false;
+const migrationPhases={waiting:'Waiting for transfer',copying:'Data transfer',
+ verifying:'Data verification',complete:'Migration complete',failed:'Migration error',
+ unavailable:'Waiting for TARDIS'};
+const migrationToggle=el('migration-toggle');
+migrationToggle.onclick=()=>{
+ migrationEnabled=!migrationEnabled;
+ setPref(migrationPref,migrationEnabled?'on':'off');
+ paintHealth();
+};
+function migrationSize(bytes){
+ return bytes>=1e12?(bytes/1e12).toFixed(2)+' TB':(bytes/1e9).toFixed(1)+' GB';
+}
+function migrationETA(seconds){
+ const minutes=Math.ceil(seconds/60), hours=Math.floor(minutes/60);
+ return (hours?hours+'h ':'')+(minutes%60)+'m';
+}
+function paintMigrationDial(gauge){
+ const phase=migration?.phase;
+ const ended=phase==='complete'&&migration.completed_seconds_ago>=45;
+ migrationToggle.hidden=!phase||phase==='disabled';
+ migrationToggle.textContent='Migration dial '+(migrationEnabled?'on':'off');
+ migrationToggle.setAttribute('aria-pressed',String(migrationEnabled));
+ if(!migrationEnabled||!migrationPhases[phase]||ended){
+  delete gauge.dataset.migration;el('dial-kicker').textContent='Overall rack health';
+  return;
+ }
+ const pct=Number.isFinite(migration.percentage)?migration.percentage:null;
+ const stale=(migration.stale||migrationLost)&&phase!=='failed'&&phase!=='complete';
+ const label=migrationPhases[phase];
+ const value=pct===null?'—':pct.toFixed(1)+'%';
+ const details=Number.isFinite(migration.copied_bytes)&&Number.isFinite(migration.total_bytes)
+  ?[migrationSize(migration.copied_bytes)+' / '+migrationSize(migration.total_bytes)]:[];
+ if(stale)details.push('Stale · last known');
+ else if(phase==='copying'){
+  details.push(Number.isFinite(migration.bytes_per_second)
+    ?(migration.bytes_per_second/1e6).toFixed(1)+' MB/s':'Measuring speed');
+  details.push(Number.isFinite(migration.eta_seconds)?'~'+migrationETA(migration.eta_seconds)+' left':'ETA pending');
+ }else if(phase==='verifying')details.push('Byte-by-byte comparison');
+ else if(phase==='failed')details.push('Check migration journal on TARDIS');
+ else if(phase==='complete')details.push('Verified · returning to rack health');
+ gauge.dataset.migration=phase;
+ gauge.setAttribute('aria-label',label+' · '+value+(stale?' · stale':''));
+ el('dial-kicker').textContent='TARDIS disk migration';
+ el('health-score').textContent=value;
+ el('health-state').textContent=label;
+ el('health-summary').textContent=details.join(' · ');
+ syncRackDial(pct);
+}
+async function refreshMigration(){
+ const started=performance.now(), abort=new AbortController(), timer=setTimeout(()=>abort.abort(),8500);
+ try{
+  const reply=await fetch('/api/v2/migration',{cache:'no-store',signal:abort.signal});
+  if(!reply.ok)throw Error('Migration feed unavailable');
+  const next=await reply.json();
+  if(next.phase!=='disabled'&&!migrationPhases[next.phase])throw Error('Unknown migration status');
+  migrationLost=next.phase==='unavailable'||(next.stale&&next.phase==='waiting');
+  if(!migrationLost||!migration||migration.phase==='disabled')migration=next;
+ }catch(_){migrationLost=true}
+ finally{clearTimeout(timer);paintHealth();setTimeout(refreshMigration,Math.max(1000,15000-(performance.now()-started)))}
+}
+
 function paintHealth(){
  const groups=healthModel();
  const all=groups.flatMap(group=>[...group.rows,...(group.extra||[])].map(row=>({...row,group:group.title})));
@@ -1537,7 +1556,6 @@ function paintHealth(){
  const tone=faults[0]?.tone==='critical'?'critical':activeFaults.length?'warning':unknown?'unknown':'healthy';
  const critical=tone==='critical';
  document.body.dataset.alarm=critical?'critical':'normal';
- if(critical)wakeNight();
  observeFlight(tone,activeFaults[0],!unknown);
  const alert=el('red-alert');
  if(alert.hidden===critical){
@@ -1553,11 +1571,13 @@ function paintHealth(){
  gauge.setAttribute('aria-label',label+(score===null?'':' · '+score+' out of 100'));
  el('health-score').textContent=score??'—';
  el('health-state').textContent=label;
- syncRackDial(score);paintTelemetryLink();
+ paintTelemetryLink();
  quickReadout('health-overworld',groups[0]);
  paintAetherOutlet();
  el('health-summary').textContent=(switchLive?'':'Demo · ')+(activeFaults[0]||(unknown?'Full rack health needs live Pi and TARDIS readings.':'All monitored checks are within limits.'))+
   (activeFaults.length>1?' · +'+(activeFaults.length-1)+' more':'')+(unknown&&activeFaults.length?' · Some readings unavailable':'');
+ paintMigrationDial(gauge);
+ if(!gauge.dataset.migration)syncRackDial(score);
  if(el('health-details').hidden)return;
  if(appFaults.length)groups.push({title:'Panel alerts',rows:appFaults.map(label=>({label,value:'Needs attention',tone:'warning'}))});
  updateHealthReadings(groups);
@@ -1622,7 +1642,7 @@ async function refreshHealth(){
 
 if(!switchLive)for(const sample of [18,24,19,29,27,35,22,19,26,24,17,23,34,25,24])recordTelemetry(sample);
 drawSwitches();show('rack');
-if(switchLive)refreshHealth();
+if(switchLive){refreshHealth();refreshMigration();}
 if(switchLive&&new URLSearchParams(location.search).get('update')==='1'){show('system');openUpdater()}
 event(switchLive?'Rack monitor started. Live readings are labeled.':'Offline preview ready. No devices are connected.');
 </script></body></html>
