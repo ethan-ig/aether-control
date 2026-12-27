@@ -81,6 +81,17 @@ script = r"""(async()=>{
   assert(el('health-score').textContent==='100.0%'&&el('health-state').textContent==='Migration complete'&&!isOrbiting(),'explicit success shown and orbit stops');
   migration.completed_seconds_ago=46;paintHealth();
   assert(el('dial-kicker').textContent==='Overall rack health','health returns after success');
+  migration=null;
+  snapshot={...redSnapshot,overworld:{...redSnapshot.overworld,storage:[{name:'Media volume',used:65}]}};
+  sasBackup={kind:'sas',phase:'copying',percentage:46.2,copied_bytes:462e9,total_bytes:1e12};
+  paintHealth();
+  assert(el('dial-kicker').textContent==='HDD → SAS backup'&&el('health-score').textContent==='46.2%'&&isOrbiting(),'SAS percent owns the large dial');
+  sasBackup={...sasBackup,phase:'paused',stale:true};paintHealth();
+  assert(el('health-score').textContent==='46.2%'&&el('health-state').textContent==='Backup paused'&&!isOrbiting(),'SAS last-known percentage stays visible overnight');
+  sasBackup={...sasBackup,phase:'copying',stale:false,percentage:48.5};paintHealth();
+  assert(el('health-score').textContent==='48.5%'&&isOrbiting(),'SAS percent moves again after resume');
+  assert(document.documentElement.scrollHeight<=innerHeight,'SAS transfer fits the Pi');
+  sasBackup=null;snapshot=redSnapshot;
   migration=null;paintHealth();
   pulseTelemetry();
   ring=activeRing;

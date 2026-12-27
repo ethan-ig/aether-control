@@ -1,0 +1,14 @@
+[Unit]
+Description=Opt-in backup of two media drives to SAS
+After=local-fs.target
+ConditionPathExists=/etc/tardis-sas-backup.json
+
+[Service]
+Type=exec
+StateDirectory=tardis-sas-backup
+StateDirectoryMode=0755
+ExecStart=/usr/bin/python3 -IBu /usr/local/sbin/tardis-sas-backup.py
+KillMode=mixed
+TimeoutStopSec=120
+SendSIGKILL=no
+UMask=0077

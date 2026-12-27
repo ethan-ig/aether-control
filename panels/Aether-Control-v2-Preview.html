@@ -1521,10 +1521,12 @@ function healthModel(){
  return groups;
 }
 const migrationPref='tardis-migration-dial-v1';
-let migrationEnabled=getPref(migrationPref)!=='off', migration=null, migrationLost=false;
+let migrationEnabled=getPref(migrationPref)!=='off', migration=null, migrationLost=false, sasBackup=null;
 const migrationPhases={waiting:'Waiting for transfer',copying:'Data transfer',
  verifying:'Data verification',complete:'Migration complete',failed:'Migration error',
  unavailable:'Waiting for TARDIS'};
+const backupPhases={scanning:'Checking files',copying:'Backing up',paused:'Backup paused',
+ verifying:'Verifying backup',complete:'Backup verified',failed:'Backup needs attention'};
 const migrationToggle=el('migration-toggle');
 migrationToggle.onclick=()=>{
  migrationEnabled=!migrationEnabled;
@@ -1539,34 +1541,48 @@ function migrationETA(seconds){
  return (hours?hours+'h ':'')+(minutes%60)+'m';
 }
 function paintMigrationDial(gauge){
- const phase=migration?.phase;
- const ended=phase==='complete'&&migration.completed_seconds_ago>=45;
- migrationToggle.hidden=!phase||phase==='disabled';
- migrationToggle.textContent='Migration dial '+(migrationEnabled?'on':'off');
+ const recentMigration=migration?.phase==='complete'&&migration.completed_seconds_ago<45;
+ const legacyActive=['copying','verifying'].includes(migration?.phase)&&!migration.stale&&!migrationLost;
+ const backupActive=backupPhases[sasBackup?.phase]&&
+   (sasBackup.phase!=='complete'||sasBackup.completed_seconds_ago<45);
+ const showingBackup=backupActive&&!legacyActive&&!recentMigration;
+ const transfer=showingBackup?sasBackup:migration;
+ const phases=showingBackup?backupPhases:migrationPhases;
+ const phase=transfer?.phase;
+ const ended=phase==='complete'&&transfer.completed_seconds_ago>=45;
+ migrationToggle.hidden=(!phase||phase==='disabled')&&(!sasBackup||sasBackup.phase==='disabled');
+ migrationToggle.textContent=(showingBackup?'Backup dial ':'Migration dial ')+(migrationEnabled?'on':'off');
  migrationToggle.setAttribute('aria-pressed',String(migrationEnabled));
- if(!migrationEnabled||!migrationPhases[phase]||ended){
+ if(!migrationEnabled||!phases[phase]||ended){
   delete gauge.dataset.migration;gauge.removeAttribute('data-migration-moving');el('dial-kicker').textContent='Overall rack health';
   return;
  }
- const pct=Number.isFinite(migration.percentage)?migration.percentage:null;
- const stale=(migration.stale||migrationLost)&&phase!=='failed'&&phase!=='complete';
- const label=migrationPhases[phase];
+ const pct=Number.isFinite(transfer.percentage)?transfer.percentage:null;
+ const stale=(transfer.stale||(!showingBackup&&migrationLost))&&phase!=='failed'&&phase!=='complete';
+ const label=phases[phase];
  const value=pct===null?'—':pct.toFixed(1)+'%';
- const details=Number.isFinite(migration.copied_bytes)&&Number.isFinite(migration.total_bytes)
-  ?[migrationSize(migration.copied_bytes)+' / '+migrationSize(migration.total_bytes)]:Number.isFinite(migration.run_bytes)?[migrationSize(migration.run_bytes)+' this run']:[];
- if(stale)details.push('Stale · last known');
+ const details=Number.isFinite(transfer.copied_bytes)&&Number.isFinite(transfer.total_bytes)
+  ?[migrationSize(transfer.copied_bytes)+' / '+migrationSize(transfer.total_bytes)]:Number.isFinite(transfer.run_bytes)?[migrationSize(transfer.run_bytes)+' this run']:[];
+ if(showingBackup){
+  if(stale)details.push('TARDIS offline · last saved');
+  else if(phase==='scanning')details.push('Checking which files still need copying');
+  else if(phase==='paused')details.push('Percentage saved for resume');
+  else if(phase==='verifying')details.push('Checking file contents');
+  else if(phase==='failed')details.push('Check backup log on TARDIS');
+  else if(phase==='complete')details.push('Verified · returning to rack health');
+ }else if(stale)details.push('Stale · last known');
  else if(phase==='copying'){
-  details.push(Number.isFinite(migration.bytes_per_second)
-    ?(migration.bytes_per_second/1e6).toFixed(1)+' MB/s':'Measuring speed');
-  details.push(Number.isFinite(migration.run_bytes)?'Overall % unknown':
-    Number.isFinite(migration.eta_seconds)?'~'+migrationETA(migration.eta_seconds)+' left':'ETA pending');
+  details.push(Number.isFinite(transfer.bytes_per_second)
+    ?(transfer.bytes_per_second/1e6).toFixed(1)+' MB/s':'Measuring speed');
+  details.push(Number.isFinite(transfer.run_bytes)?'Overall % unknown':
+    Number.isFinite(transfer.eta_seconds)?'~'+migrationETA(transfer.eta_seconds)+' left':'ETA pending');
  }else if(phase==='verifying')details.push('Byte-by-byte comparison');
  else if(phase==='failed')details.push('Check migration journal on TARDIS');
  else if(phase==='complete')details.push('Verified · returning to rack health');
  gauge.dataset.migration=phase;
  gauge.toggleAttribute('data-migration-moving',!stale&&(phase==='copying'||phase==='verifying'));
  gauge.setAttribute('aria-label',label+' · '+value+(stale?' · stale':''));
- el('dial-kicker').textContent='TARDIS disk migration';
+ el('dial-kicker').textContent=showingBackup?'HDD → SAS backup':'TARDIS disk migration';
  el('health-score').textContent=value;
  el('health-state').textContent=label;
  el('health-summary').textContent=details.join(' · ');
@@ -1583,6 +1599,19 @@ async function refreshMigration(){
   if(!migrationLost||!['copying','verifying'].includes(migration?.phase))migration=next;
  }catch(_){migrationLost=true}
  finally{clearTimeout(timer);paintHealth();setTimeout(refreshMigration,Math.max(1000,15000-(performance.now()-started)))}
+}
+
+async function refreshSasBackup(){
+ const abort=new AbortController(), timer=setTimeout(()=>abort.abort(),8000);
+ try{
+  const reply=await fetch('/api/v2/sas-backup',{cache:'no-store',signal:abort.signal});
+  if(!reply.ok)throw Error('Backup status unavailable');
+  sasBackup=await reply.json();
+ }catch(_){
+  if(['scanning','copying','verifying'].includes(sasBackup?.phase)){
+   sasBackup={...sasBackup,phase:'paused',stale:true};
+  }
+ }finally{clearTimeout(timer);paintHealth();setTimeout(refreshSasBackup,15000)}
 }
 
 function paintHealth(){
@@ -1742,7 +1771,7 @@ setInterval(()=>{if(currentPage==='night-shift'&&!document.hidden)refreshNightSh
 
 if(!switchLive)for(const sample of [18,24,19,29,27,35,22,19,26,24,17,23,34,25,24])recordTelemetry(sample);
 drawSwitches();show('rack');
-if(switchLive){refreshHealth();refreshMigration();}
+if(switchLive){refreshHealth();refreshMigration();refreshSasBackup();}
 if(switchLive&&new URLSearchParams(location.search).get('update')==='1'){show('system');openUpdater()}
 event(switchLive?'Rack monitor started. Live readings are labeled.':'Offline preview ready. No devices are connected.');
 </script></body></html>

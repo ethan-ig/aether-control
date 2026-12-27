@@ -17,11 +17,12 @@ from db import EventLog
 from govee import GoveeClient, GoveeError
 from rack_health import overworld_snapshot
 from migration_progress import read_progress
+from sas_backup import read_backup
 import night_shift
 
 load_dotenv()
 
-APP_VERSION = "2.0-preview.22"
+APP_VERSION = "2.0-preview.23"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 PREVIOUS_HEAD_FILE = os.path.join(DATA_DIR, "previous-update-head")
@@ -485,6 +486,15 @@ def v2_migration():
     if not _v2_local_request():
         return jsonify({"ok": False}), 403
     result = jsonify(read_progress())
+    result.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@app.get("/api/v2/sas-backup")
+def v2_sas_backup():
+    if not _v2_local_request():
+        return jsonify({"ok": False}), 403
+    result = jsonify(read_backup())
     result.headers["Cache-Control"] = "no-store"
     return result
 

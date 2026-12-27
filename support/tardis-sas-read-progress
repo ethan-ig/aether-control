@@ -1,0 +1,22 @@
+#!/bin/sh
+# Forced SSH command. No arguments, privilege escalation or write operations.
+exec /usr/bin/python3 -IB - <<'PY'
+import json
+from pathlib import Path
+import subprocess
+
+try:
+    raw = json.loads(Path("/var/lib/tardis-sas-backup/progress.json").read_text())
+except FileNotFoundError:
+    print('{"phase":"idle"}')
+    raise SystemExit(0)
+
+state = {k: raw[k] for k in ("phase", "done", "total", "at")}
+if state["phase"] in ("scanning", "copying", "verifying"):
+    status = subprocess.check_output(
+        ["/usr/bin/systemctl", "show", "-p", "ActiveState", "--value", "tardis-sas-backup.service"],
+        text=True, timeout=3).strip()
+    if status not in ("activating", "active", "deactivating"):
+        state["phase"] = "paused"
+print(json.dumps(state))
+PY
