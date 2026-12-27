@@ -62,6 +62,12 @@ script = r"""(async()=>{
   migrationLost=true;paintHealth();
   assert(!isOrbiting(),'stale progress pauses orbit');
   assert(el('health-score').textContent==='2.8%'&&el('health-summary').textContent.includes('Stale'),'lost connection retains last sample');
+  migrationLost=false;
+  migration={phase:'copying',percentage:null,run_bytes:9000000000,bytes_per_second:50e6,eta_seconds:null};
+  paintHealth();
+  assert(el('health-score').textContent==='—'&&isOrbiting(),'resumed transfer keeps the lamp moving without guessing the percentage');
+  assert(el('health-summary').textContent==='9.0 GB this run · 50.0 MB/s · Overall % unknown','resumed transfer shows live bytes and speed but no estimate');
+  assert(document.documentElement.scrollHeight<=innerHeight,'resumed dial fits the Pi');
   migrationLost=false;migration={phase:'verifying',percentage:42.5};paintHealth();
   assert(el('health-state').textContent==='Data verification'&&el('health-score').textContent==='42.5%','verification replaces transfer progress');
   assert(isOrbiting(),'lamp orbits during verification');

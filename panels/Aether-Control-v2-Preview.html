@@ -1553,12 +1553,13 @@ function paintMigrationDial(gauge){
  const label=migrationPhases[phase];
  const value=pct===null?'—':pct.toFixed(1)+'%';
  const details=Number.isFinite(migration.copied_bytes)&&Number.isFinite(migration.total_bytes)
-  ?[migrationSize(migration.copied_bytes)+' / '+migrationSize(migration.total_bytes)]:[];
+  ?[migrationSize(migration.copied_bytes)+' / '+migrationSize(migration.total_bytes)]:Number.isFinite(migration.run_bytes)?[migrationSize(migration.run_bytes)+' this run']:[];
  if(stale)details.push('Stale · last known');
  else if(phase==='copying'){
   details.push(Number.isFinite(migration.bytes_per_second)
     ?(migration.bytes_per_second/1e6).toFixed(1)+' MB/s':'Measuring speed');
-  details.push(Number.isFinite(migration.eta_seconds)?'~'+migrationETA(migration.eta_seconds)+' left':'ETA pending');
+  details.push(Number.isFinite(migration.run_bytes)?'Overall % unknown':
+    Number.isFinite(migration.eta_seconds)?'~'+migrationETA(migration.eta_seconds)+' left':'ETA pending');
  }else if(phase==='verifying')details.push('Byte-by-byte comparison');
  else if(phase==='failed')details.push('Check migration journal on TARDIS');
  else if(phase==='complete')details.push('Verified · returning to rack health');
@@ -1579,7 +1580,7 @@ async function refreshMigration(){
   const next=await reply.json();
   if(next.phase!=='disabled'&&!migrationPhases[next.phase])throw Error('Unknown migration status');
   migrationLost=next.phase==='unavailable'||(next.stale&&next.phase==='waiting');
-  if(!migrationLost||!migration||migration.phase==='disabled')migration=next;
+  if(!migrationLost||!['copying','verifying'].includes(migration?.phase))migration=next;
  }catch(_){migrationLost=true}
  finally{clearTimeout(timer);paintHealth();setTimeout(refreshMigration,Math.max(1000,15000-(performance.now()-started)))}
 }

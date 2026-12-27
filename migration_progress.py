@@ -7,17 +7,17 @@ from pathlib import Path
 
 COPY = re.compile(r"^rsync\s+([0-9][0-9,]*)\s+\d+%")
 COMPARE = re.compile(r"^Comparing\s+(\d+(?:\.\d+)?)%")
+UNIT = "tardis-recover.service"
+INVOCATION = re.compile(r"[a-f0-9]{32}")
 VERIFIED = "VERIFY OK. Both disks preserved. No formatting or erase requested."
 
 
-def summarize(journal, now, total, offset, invocation_id):
-    phase = "waiting"
-    points = []
-    verification = None
-    last_activity = None
-    finished_at = None
-    current = False
-    failed = False
+def current_entries(journal):
+    # The restricted reader returns a single boot, oldest to newest, from UNIT.
+    # Keep samples separated by activation; a late entry for an old activation
+    # must not switch the dial back or count as the new activation's success.
+    runs = {}
+    latest = None
     for line in journal.splitlines():
         try:
             row = json.loads(line)
@@ -28,11 +28,39 @@ def summarize(journal, now, total, offset, invocation_id):
                 continue
         except (ValueError, KeyError, TypeError):
             continue
-        invocation = row.get("_SYSTEMD_INVOCATION_ID") or row.get("INVOCATION_ID")
-        if invocation == invocation_id:
-            current = True
-        elif invocation or not current or row.get("UNIT") != "tardis-recover.service":
+        unit = row.get("_SYSTEMD_UNIT")
+        if unit not in (None, UNIT) and row.get("UNIT") != UNIT:
             continue
+        invocation = row.get("_SYSTEMD_INVOCATION_ID") if unit in (None, UNIT) else None
+        if not invocation and row.get("UNIT") == UNIT:
+            invocation = row.get("INVOCATION_ID")
+        if invocation is not None:
+            if not isinstance(invocation, str) or not INVOCATION.fullmatch(invocation):
+                continue
+            if invocation not in runs:
+                latest = invocation
+                runs[invocation] = []
+        elif (latest is not None and row.get("UNIT") == UNIT
+              and message.startswith(UNIT + ":")):
+            # Some systemd terminal status lines have no invocation identifier.
+            # They can describe failure but are not wrapper progress/success.
+            invocation = latest
+        else:
+            continue
+        runs[invocation].append((row, message, at, monotonic))
+    return latest, runs.get(latest, ())
+
+
+def summarize(journal, now, total, offset, invocation_id):
+    active_run, entries = current_entries(journal)
+    baseline = offset if active_run == invocation_id else None
+    phase = "waiting"
+    points = []
+    verification = None
+    last_activity = None
+    finished_at = None
+    failed = False
+    for row, message, at, monotonic in entries:
         last_activity = at
         if message == VERIFIED:
             phase, finished_at = "complete", at
@@ -54,10 +82,11 @@ def summarize(journal, now, total, offset, invocation_id):
             points.append((monotonic, count, at))
             phase = "copying"
 
-    transferred = min(total, offset + (points[-1][1] if points else 0))
-    pct = min(99.9, 100 * transferred / total)
+    run_bytes = points[-1][1] if points else None
+    transferred = min(total, baseline + (run_bytes or 0)) if baseline is not None else None
+    pct = min(99.9, 100 * transferred / total) if transferred is not None else None
     speed = eta = None
-    stale = not current or last_activity is None or now - last_activity > 95
+    stale = last_activity is None or now - last_activity > 95
     if phase == "copying":
         end, latest, last_sample = points[-1]
         stale = now - last_sample > 95
@@ -65,7 +94,7 @@ def summarize(journal, now, total, offset, invocation_id):
         dt = end - window[0][0]
         if dt >= 45 and not stale:
             speed = max(0, (latest - window[0][1]) / dt)
-            if speed > 0 and transferred < total:
+            if speed > 0 and transferred is not None and transferred < total:
                 eta = (total - transferred) / speed
     if phase == "verifying":
         pct, transferred = verification, None
@@ -75,6 +104,7 @@ def summarize(journal, now, total, offset, invocation_id):
         phase, stale, speed, eta = "failed", False, None, None
     return dict(phase=phase, stale=stale, percentage=pct, copied_bytes=transferred,
                 total_bytes=total, bytes_per_second=speed, eta_seconds=eta,
+                run_bytes=run_bytes if phase == "copying" and baseline is None else None,
                 completed_seconds_ago=max(0, now - finished_at) if finished_at is not None else None)
 
 
@@ -90,7 +120,7 @@ def read_progress():
         host = settings["host"]
         total, offset, invocation = (settings[k] for k in ("total_bytes", "resume_bytes", "invocation"))
         if (not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9.-]{0,252}", host)
-                or not re.fullmatch(r"[a-f0-9]{32}", invocation)
+                or not INVOCATION.fullmatch(invocation)
                 or type(total) is not int or type(offset) is not int or not 0 <= offset < total):
             raise ValueError("Invalid migration configuration")
         result = subprocess.run(

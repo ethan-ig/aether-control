@@ -46,9 +46,14 @@ Otherwise use the manual setup below.
    {"host":"tardis.example","total_bytes":1000000,"resume_bytes":200000,"invocation":"00000000000000000000000000000000"}
    ```
 
-   The dial refreshes automatically; no Proxmox restart is needed.
-   Transfer speed and ETA use up to five minutes of journal samples (with
-   a warm-up); verification uses its own percentage. Success requires
+   The dial automatically follows the newest activation in the current
+   boot's journal. No Proxmox restart, SSH change, or daily reconfiguration
+   is needed. The estimated resume offset only applies to the configured
+   activation. After another resume, the dial shows bytes copied this run
+   and live speed, but no overall copy percentage or ETA: adding rsync
+   counters across interrupted runs can count work twice.
+   Speed uses up to five minutes of journal samples from a single run
+   (with a warm-up); full verification uses its own percentage. Success requires
    the explicit verification message, not merely rsync reaching 100%.
    A 45-second confirmation follows success and then the health dial returns.
 
