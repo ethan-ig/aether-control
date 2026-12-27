@@ -22,7 +22,7 @@ import night_shift
 
 load_dotenv()
 
-APP_VERSION = "2.0-preview.23"
+APP_VERSION = "2.0-preview.24"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 PREVIOUS_HEAD_FILE = os.path.join(DATA_DIR, "previous-update-head")

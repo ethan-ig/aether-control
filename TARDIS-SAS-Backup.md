@@ -54,8 +54,10 @@ boot and no automatic change to Night Shift. Check the server log with
 `journalctl -u tardis-sas-backup.service -n 30 --no-pager`. Pausing or starting
 the separate recovery job is not part of these commands.
 
-The display keeps the last percentage while paused or when the Pi can't reach
-TARDIS, including after restarting the Pi. On resume the copy inventories
+The big dial shows rack health by default. While a transfer is copying or
+verifying, the big dial shows its progress and a smaller line shows rack
+health. During a pause or loss of contact, the last saved percentage moves
+to the small line, including after restarting the Pi. On resume the copy inventories
 which files rsync would skip by size and modification time, then counts the
 new bytes against both source trees. The saved percentage may move down a little
 if an interrupted file needs recopying. The number is progress toward having

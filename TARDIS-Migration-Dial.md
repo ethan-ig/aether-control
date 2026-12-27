@@ -55,9 +55,10 @@ Otherwise use the manual setup below.
    Speed uses up to five minutes of journal samples from a single run
    (with a warm-up); full verification uses its own percentage. Success requires
    the explicit verification message, not merely rsync reaching 100%.
-   A 45-second confirmation follows success and then the health dial returns.
+   Rack health returns to the large dial immediately after a transfer stops.
+   A smaller line confirms verification for 45 seconds.
 
-**Disable:** System → Migration dial off restores the health dial
+**Disable:** System → Transfer dial off restores the health dial
 immediately. To stop journal polling altogether, rename or remove
 `~/.config/aether-control/migration.json` on the Pi. To retire SSH access,
 remove `/etc/sudoers.d/tardis-migration-read` on Proxmox and remove the

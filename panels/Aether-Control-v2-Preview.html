@@ -437,8 +437,10 @@ body[data-alarm=critical] .health-console .gauge{background:radial-gradient(elli
 #flight-storage-note{margin-top:4px;color:var(--muted);font-size:11px}
 @media(max-width:520px){.flight-stats{grid-template-columns:1fr 1fr}.flight-stats div:last-child{grid-column:1/-1}}
 .gauge[data-migration] .gauge-label strong{font-size:46px}
-.gauge[data-migration=complete] .gauge-label span{color:#b5ffce;border-color:#63db96;background:#153b32}
-.gauge[data-migration=failed] .gauge-label span{color:#ffe1d9;border-color:#ff806a;background:#601e1a}
+@media(max-height:530px){.health-console[data-transfer-note] .gauge{height:178px}}
+#health-transfer-note{margin:0 0 3px;color:var(--ice);font:650 11px/1.25 var(--mono);text-align:center}
+#health-transfer-note[data-tone=critical],#health-transfer-note[data-tone=warning]{color:#ffceab}
+#health-transfer-note[data-tone=complete]{color:#b5ffce}
 
 @media(max-width:850px){.brand>div{display:none}.shell aside nav button{padding-inline:5px}.nav-icon{margin-right:3px}}
 #night-shift .night-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
@@ -546,6 +548,7 @@ body[data-alarm=critical] .health-console .gauge{background:radial-gradient(elli
    <div class="gauge-label"><strong id="health-score">—</strong><span id="health-state">Checking</span></div>
   </div>
   <p class="subtle" id="health-summary" role="status">Waiting for rack readings.</p>
+  <p id="health-transfer-note" role="status" hidden></p>
   <div class="fascia-controls"><button id="health-open">View health details</button><button id="rotor-test" type="button" aria-label="Test the time rotor lamp">Lamp test</button></div>
  </div>
  <section class="readout" id="health-aether" aria-label="Aether quick readings">
@@ -601,7 +604,7 @@ body[data-alarm=critical] .health-console .gauge{background:radial-gradient(elli
 <div class="line"><div><h3>Join Aether</h3><p class="subtle">Test tunnel loss without stopping the world.</p></div><button id="tunnel"></button></div>
 </div>
 <div class="card"><div class="top"><div><h2>Panel settings</h2><p class="subtle" id="update-hint">Rotation affects this panel only.</p></div><div class="buttons">
-<button id="migration-toggle" type="button" aria-pressed="true" hidden>Migration dial on</button><button id="audio-open" type="button">Alert sounds</button><button id="flip-display" type="button">Rotate 180°</button><button id="updater-link" type="button" hidden>Software updates</button>
+<button id="migration-toggle" type="button" aria-pressed="true" hidden>Transfer dial on</button><button id="audio-open" type="button">Alert sounds</button><button id="flip-display" type="button">Rotate 180°</button><button id="updater-link" type="button" hidden>Software updates</button>
 </div></div></div>
 </section>
 <section id="night-shift" class="page" hidden>
@@ -1522,11 +1525,11 @@ function healthModel(){
 }
 const migrationPref='tardis-migration-dial-v1';
 let migrationEnabled=getPref(migrationPref)!=='off', migration=null, migrationLost=false, sasBackup=null;
-const migrationPhases={waiting:'Waiting for transfer',copying:'Data transfer',
- verifying:'Data verification',complete:'Migration complete',failed:'Migration error',
- unavailable:'Waiting for TARDIS'};
-const backupPhases={scanning:'Checking files',copying:'Backing up',paused:'Backup paused',
- verifying:'Verifying backup',complete:'Backup verified',failed:'Backup needs attention'};
+const migrationPhases=new Set(['waiting','copying','verifying','complete','failed','unavailable','disabled']);
+const liveTransferLabels={
+ migration:{copying:'Data transfer',verifying:'Data verification'},
+ backup:{copying:'Backing up',verifying:'Verifying backup'}
+};
 const migrationToggle=el('migration-toggle');
 migrationToggle.onclick=()=>{
  migrationEnabled=!migrationEnabled;
@@ -1540,48 +1543,61 @@ function migrationETA(seconds){
  const minutes=Math.ceil(seconds/60), hours=Math.floor(minutes/60);
  return (hours?hours+'h ':'')+(minutes%60)+'m';
 }
-function paintMigrationDial(gauge){
- const recentMigration=migration?.phase==='complete'&&migration.completed_seconds_ago<45;
- const legacyActive=['copying','verifying'].includes(migration?.phase)&&!migration.stale&&!migrationLost;
- const backupActive=backupPhases[sasBackup?.phase]&&
-   (sasBackup.phase!=='complete'||sasBackup.completed_seconds_ago<45);
- const showingBackup=backupActive&&!legacyActive&&!recentMigration;
- const transfer=showingBackup?sasBackup:migration;
- const phases=showingBackup?backupPhases:migrationPhases;
- const phase=transfer?.phase;
- const ended=phase==='complete'&&transfer.completed_seconds_ago>=45;
- migrationToggle.hidden=(!phase||phase==='disabled')&&(!sasBackup||sasBackup.phase==='disabled');
- migrationToggle.textContent=(showingBackup?'Backup dial ':'Migration dial ')+(migrationEnabled?'on':'off');
+function transferPercent(transfer){
+ return Number.isFinite(transfer?.percentage)?transfer.percentage.toFixed(1)+'%':'';
+}
+function paintTransferNote(text='',tone=''){
+ const note=el('health-transfer-note');
+ note.hidden=!text;
+ el('health-home').toggleAttribute('data-transfer-note',!!text);
+ if(note.textContent!==text)note.textContent=text;
+ note.dataset.tone=tone;
+}
+function idleTransferNote(transfer,backup,lost){
+ const pct=transferPercent(transfer), label=backup?'SAS backup':'Migration';
+ const saved=pct?' · '+pct+' last saved':'';
+ if(!transfer)return null;
+ if(transfer.phase==='failed')return [label+' needs attention'+saved,'warning'];
+ if(transfer.phase==='complete'&&transfer.completed_seconds_ago<45)return [label+' verified · 100%','complete'];
+ if(transfer.phase==='paused'||(['copying','verifying','scanning'].includes(transfer.phase)&&(transfer.stale||lost))){
+  return [label+(transfer.stale||lost?' not live':' paused')+saved,''];
+ }
+ if(backup&&transfer.phase==='scanning')return [label+' · checking files'+saved,''];
+ return null;
+}
+function paintMigrationDial(gauge,rack){
+ const isActive=(transfer,lost=false)=>['copying','verifying'].includes(transfer?.phase)&&!transfer.stale&&!lost;
+ const showingBackup=isActive(sasBackup);
+ const transfer=showingBackup?sasBackup:isActive(migration,migrationLost)?migration:null;
+ migrationToggle.hidden=(!migration||migration.phase==='disabled')&&(!sasBackup||sasBackup.phase==='disabled');
+ migrationToggle.textContent='Transfer dial '+(migrationEnabled?'on':'off');
  migrationToggle.setAttribute('aria-pressed',String(migrationEnabled));
- if(!migrationEnabled||!phases[phase]||ended){
-  delete gauge.dataset.migration;gauge.removeAttribute('data-migration-moving');el('dial-kicker').textContent='Overall rack health';
+ if(!migrationEnabled||!transfer){
+  delete gauge.dataset.migration;
+  gauge.removeAttribute('data-migration-moving');
+  el('dial-kicker').textContent='Overall rack health';
+  const note=migrationEnabled&&(idleTransferNote(sasBackup,true,false)||idleTransferNote(migration,false,migrationLost));
+  paintTransferNote(...(note||[]));
   return;
  }
+ const phase=transfer.phase;
  const pct=Number.isFinite(transfer.percentage)?transfer.percentage:null;
- const stale=(transfer.stale||(!showingBackup&&migrationLost))&&phase!=='failed'&&phase!=='complete';
- const label=phases[phase];
- const value=pct===null?'—':pct.toFixed(1)+'%';
+ const label=liveTransferLabels[showingBackup?'backup':'migration'][phase];
+ const value=transferPercent(transfer)||'—';
+ const rackText='Rack health: '+(rack.score===null?rack.label:rack.score+'/100 · '+rack.label);
+ paintTransferNote(rackText,rack.tone);
  const details=Number.isFinite(transfer.copied_bytes)&&Number.isFinite(transfer.total_bytes)
   ?[migrationSize(transfer.copied_bytes)+' / '+migrationSize(transfer.total_bytes)]:Number.isFinite(transfer.run_bytes)?[migrationSize(transfer.run_bytes)+' this run']:[];
- if(showingBackup){
-  if(stale)details.push('TARDIS offline · last saved');
-  else if(phase==='scanning')details.push('Checking which files still need copying');
-  else if(phase==='paused')details.push('Percentage saved for resume');
-  else if(phase==='verifying')details.push('Checking file contents');
-  else if(phase==='failed')details.push('Check backup log on TARDIS');
-  else if(phase==='complete')details.push('Verified · returning to rack health');
- }else if(stale)details.push('Stale · last known');
- else if(phase==='copying'){
+ if(phase==='verifying')details.push(showingBackup?'Checking file contents':'Byte-by-byte comparison');
+ else if(!showingBackup){
   details.push(Number.isFinite(transfer.bytes_per_second)
     ?(transfer.bytes_per_second/1e6).toFixed(1)+' MB/s':'Measuring speed');
   details.push(Number.isFinite(transfer.run_bytes)?'Overall % unknown':
     Number.isFinite(transfer.eta_seconds)?'~'+migrationETA(transfer.eta_seconds)+' left':'ETA pending');
- }else if(phase==='verifying')details.push('Byte-by-byte comparison');
- else if(phase==='failed')details.push('Check migration journal on TARDIS');
- else if(phase==='complete')details.push('Verified · returning to rack health');
+ }
  gauge.dataset.migration=phase;
- gauge.toggleAttribute('data-migration-moving',!stale&&(phase==='copying'||phase==='verifying'));
- gauge.setAttribute('aria-label',label+' · '+value+(stale?' · stale':''));
+ gauge.setAttribute('data-migration-moving','');
+ gauge.setAttribute('aria-label',label+' · '+value);
  el('dial-kicker').textContent=showingBackup?'HDD → SAS backup':'TARDIS disk migration';
  el('health-score').textContent=value;
  el('health-state').textContent=label;
@@ -1594,7 +1610,7 @@ async function refreshMigration(){
   const reply=await fetch('/api/v2/migration',{cache:'no-store',signal:abort.signal});
   if(!reply.ok)throw Error('Migration feed unavailable');
   const next=await reply.json();
-  if(next.phase!=='disabled'&&!migrationPhases[next.phase])throw Error('Unknown migration status');
+  if(!migrationPhases.has(next.phase))throw Error('Unknown migration status');
   migrationLost=next.phase==='unavailable'||(next.stale&&next.phase==='waiting');
   if(!migrationLost||!['copying','verifying'].includes(migration?.phase))migration=next;
  }catch(_){migrationLost=true}
@@ -1650,7 +1666,7 @@ function paintHealth(){
  paintAetherOutlet();
  el('health-summary').textContent=(switchLive?'':'Demo · ')+(activeFaults[0]||(unknown?'Full rack health needs live Pi and TARDIS readings.':'All monitored checks are within limits.'))+
   (activeFaults.length>1?' · +'+(activeFaults.length-1)+' more':'')+(unknown&&activeFaults.length?' · Some readings unavailable':'');
- paintMigrationDial(gauge);
+ paintMigrationDial(gauge,{score,label,tone});
  if(!gauge.dataset.migration)syncRackDial(score);
  if(el('health-details').hidden)return;
  if(appFaults.length)groups.push({title:'Panel alerts',rows:appFaults.map(label=>({label,value:'Needs attention',tone:'warning'}))});
