@@ -69,3 +69,14 @@ database.
   at 800×480 and 1024×600 on the QtWebEngine bench.
 - `PYTHON=python3 sh tests/run_qt_native_updater.sh` exercises the native
   updater against a mock API on loopback (same QtWebEngine bench).
+
+### Night Shift tab
+The tab reads the existing Pi timers; it does not create or change the
+schedule. To enable its graceful early-shutdown button on a rack that
+already has the Night Shift scheduler, apply
+`support/install-night-early-on-tardis.py` as root on TARDIS, then run
+`sudo bash support/install-night-early-on-pi.sh` from the dashboard
+checkout on the Pi. Both are dry installs. The scheduled wake timer must
+be armed to use the button. The manual button has no force-off path;
+TARDIS retains its rsync, mount and guest checks. The UI reports control
+results, not raw privileged logs.

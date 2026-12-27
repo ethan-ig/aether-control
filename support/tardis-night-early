@@ -1,0 +1,46 @@
+#!/usr/bin/python3
+"""Manual early request; never sends iDRAC ForceOff."""
+import json
+import os
+from pathlib import Path
+import runpy
+import subprocess
+import sys
+import time
+
+def record(state):
+    directory = Path("/run/tardis-night-ui")
+    temp = directory / "result.new"
+    temp.write_text(state + "\n")
+    os.chmod(temp, 0o644)
+    temp.replace(directory / "result")
+
+
+try:
+    record("running")
+    now = runpy.run_path("/usr/local/sbin/tardis-night-pi")
+    cfg = json.loads(now["CONF"].read_text())
+    ctl = ["/usr/bin/systemctl", "show", "--value", "tardis-night-on.timer"]
+    next_wake = subprocess.check_output([*ctl, "-p", "NextElapseUSecRealtime"], text=True).strip()
+    state = subprocess.check_output([*ctl, "-p", "ActiveState"], text=True).strip()
+    if state != "active" or next_wake in {"", "0", "n/a"}:
+        raise RuntimeError("Morning wake timer is not armed")
+    if now["power"](cfg) == "Off":
+        print("iDRAC confirms TARDIS is already off.")
+    else:
+        result = now["ssh"]("early", timeout=220)
+        now["echo"](result)
+        # Shutdown can close SSH before the child returns. Check iDRAC even then.
+        if result.returncode not in (0, 255):
+            raise RuntimeError("TARDIS did not accept a graceful shutdown")
+        for _ in range(12):
+            if now["power"](cfg) == "Off":
+                print("iDRAC confirms TARDIS is off.")
+                break
+            time.sleep(5)
+        else:
+            raise RuntimeError("iDRAC did not confirm shutdown; no force-off sent")
+    record("off-confirmed")
+except Exception as exc:
+    record("not-confirmed")
+    sys.exit(f"STOP: {exc}")

@@ -1,0 +1,12 @@
+[Unit]
+Description=Confirmed early shutdown of TARDIS from its Pi dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/tardis-night-early
+TimeoutStartSec=8min
+NoNewPrivileges=true
+RuntimeDirectory=tardis-night-ui
+RuntimeDirectoryPreserve=yes

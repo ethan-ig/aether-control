@@ -17,10 +17,11 @@ from db import EventLog
 from govee import GoveeClient, GoveeError
 from rack_health import overworld_snapshot
 from migration_progress import read_progress
+import night_shift
 
 load_dotenv()
 
-APP_VERSION = "2.0-preview.20"
+APP_VERSION = "2.0-preview.21"
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 PREVIOUS_HEAD_FILE = os.path.join(DATA_DIR, "previous-update-head")
@@ -446,6 +447,37 @@ def _v2_local_request():
         return urlsplit("//" + request.host).hostname in {"127.0.0.1", "::1", "localhost"}
     except ValueError:
         return False
+
+
+_NIGHT_SHIFT_LOCK = threading.Lock()
+
+
+@app.get("/api/v2/night-shift")
+def night_shift_status():
+    if not _v2_local_request():
+        return jsonify(ok=False), 403
+    try:
+        response = jsonify(ok=True, **night_shift.snapshot())
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    except (OSError, subprocess.SubprocessError):
+        return jsonify(ok=False, error="Night Shift status unavailable."), 503
+
+
+@app.post("/api/v2/night-shift/shutdown")
+def night_shift_shutdown():
+    if not _v2_local_request() or request.headers.get("Origin") != request.host_url.rstrip("/"):
+        return jsonify(ok=False), 403
+    if not request.is_json or request.get_json(silent=True) != {"confirm": "graceful-shutdown-tardis"}:
+        return jsonify(ok=False, error="Shutdown confirmation is required."), 400
+    with _NIGHT_SHIFT_LOCK:
+        try:
+            if not night_shift.snapshot()["can_shutdown"]:
+                return jsonify(ok=False, error="Shutdown unavailable: check setup, wake timer, or running request."), 409
+            night_shift.start()
+        except (OSError, subprocess.SubprocessError):
+            return jsonify(ok=False, error="The Pi did not accept the shutdown request. Check Night Shift status."), 503
+    return jsonify(ok=True), 202
 
 
 @app.get("/api/v2/migration")

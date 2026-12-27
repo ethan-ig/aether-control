@@ -439,12 +439,20 @@ body[data-alarm=critical] .health-console .gauge{background:radial-gradient(elli
 .gauge[data-migration] .gauge-label strong{font-size:46px}
 .gauge[data-migration=complete] .gauge-label span{color:#b5ffce;border-color:#63db96;background:#153b32}
 .gauge[data-migration=failed] .gauge-label span{color:#ffe1d9;border-color:#ff806a;background:#601e1a}
+
+@media(max-width:850px){.brand>div{display:none}.shell aside nav button{padding-inline:5px}.nav-icon{margin-right:3px}}
+#night-shift .night-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+#night-shift .night-time{padding:13px;border:1px solid #54779d;border-radius:8px;background:#102645}
+#night-shift .night-time strong{display:block;font:750 16px var(--mono);margin-top:7px;color:#cceaff}
+#night-shift .night-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#night-shift-status{min-height:2.4em;margin:10px 0}
+@media(max-width:480px){#night-shift .night-grid{grid-template-columns:1fr}}
 </style></head>
 <body>
 <div class="shell">
 <aside><div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4V2h6v2M5 22V7h14v15M4 7l3-3h10l3 3M4 22h16M7 10h10M12 10v12"/><rect class="glass" x="8" y="12" width="8" height="5" rx=".5"/><path class="mullion" d="M8 14.5h8M12 12v5"/></svg></span><div><span class="brand-name">Aether</span><p>Control panel</p></div></div>
 <nav aria-label="Panel views">
-<button type="button" data-page="rack" aria-current="page"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M6 7h8M6 10h8M6 13h5"/></svg><span>Rack</span></button><button type="button" data-page="services"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15v-5l5-5 5 5v5zM7.5 12.5h5"/><path d="M10 2.5v2"/></svg><span>Services</span></button><button type="button" data-page="switches"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 14h14"/><circle cx="7" cy="6" r="2.2" fill="#2b1f3b"/><circle cx="13" cy="14" r="2.2" fill="#2b1f3b"/></svg><span>Switches</span></button><button type="button" data-page="activity"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 11h4l2-5 4 8 2-4h4"/></svg><span>Activity</span></button><button type="button" data-page="system"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l7 4v7l-7 4-7-4v-7z"/><circle cx="10" cy="10" r="2.5"/></svg><span>System</span></button>
+<button type="button" data-page="rack" aria-current="page"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2"/><path d="M6 7h8M6 10h8M6 13h5"/></svg><span>Rack</span></button><button type="button" data-page="services"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15v-5l5-5 5 5v5zM7.5 12.5h5"/><path d="M10 2.5v2"/></svg><span>Services</span></button><button type="button" data-page="switches"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 14h14"/><circle cx="7" cy="6" r="2.2" fill="#2b1f3b"/><circle cx="13" cy="14" r="2.2" fill="#2b1f3b"/></svg><span>Switches</span></button><button type="button" data-page="activity"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 11h4l2-5 4 8 2-4h4"/></svg><span>Activity</span></button><button type="button" data-page="system"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5l7 4v7l-7 4-7-4v-7z"/><circle cx="10" cy="10" r="2.5"/></svg><span>System</span></button><button type="button" data-page="night-shift"><svg class="nav-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.8 12A6.9 6.9 0 0 1 8 4.2a6.8 6.8 0 1 0 7.8 7.8z"/><path d="M14.5 4v4m-2-2h4"/></svg><span>Night Shift</span></button>
 </nav><div class="rail-buttons" aria-label="Browse views"><button type="button" id="prev-view" aria-label="Previous view">‹</button><button type="button" id="next-view" aria-label="Next view">›</button></div></aside>
 <main>
 <header><div><p class="kicker" id="section-label">Operations / Rack</p><h1 id="title" tabindex="-1">Rack overview</h1></div><span class="badge" id="mode-badge">OFFLINE DEMO</span><span class="badge" id="red-alert" role="alert" hidden>RED ALERT</span></header>
@@ -596,9 +604,28 @@ body[data-alarm=critical] .health-console .gauge{background:radial-gradient(elli
 <button id="migration-toggle" type="button" aria-pressed="true" hidden>Migration dial on</button><button id="audio-open" type="button">Alert sounds</button><button id="flip-display" type="button">Rotate 180°</button><button id="updater-link" type="button" hidden>Software updates</button>
 </div></div></div>
 </section>
+<section id="night-shift" class="page" hidden>
+ <div class="card">
+  <div class="top"><div><p class="kicker">TARDIS power schedule</p><h2>Night Shift</h2></div><button id="night-shift-refresh" type="button">Refresh</button></div>
+  <div class="night-grid">
+   <div class="night-time"><span>Next shutdown</span><strong id="night-shift-off">—</strong></div>
+   <div class="night-time"><span>Next wake + resume</span><strong id="night-shift-on">—</strong></div>
+  </div>
+  <p class="subtle">Off at 8 PM weekdays or 11 PM weekends. On at 8 AM daily. All Eastern.</p>
+  <p id="night-shift-status" class="subtle" role="status">Waiting for the Pi.</p>
+  <div class="night-actions"><button id="night-shift-early" type="button" disabled>Shut down early</button><span class="subtle">Graceful only. The scheduled wake stays armed.</span></div>
+ </div>
+</section>
 </div>
 <footer class="tape" aria-live="polite"><strong>Event feed</strong><span id="latest"></span></footer>
 </main>
+<div id="night-shift-dialog" class="switch-confirm" role="dialog" aria-modal="true" aria-labelledby="night-shift-title" hidden>
+ <div class="card">
+  <h2 id="night-shift-title">Shut down TARDIS early?</h2>
+  <p>The Pi will try to pause the copy and shut down TARDIS. If disks or guests are busy, it stays on. This button never forces power off.</p>
+  <div class="buttons"><button id="night-shift-cancel" type="button">Cancel</button><button id="night-shift-confirm" type="button">Confirm shutdown</button></div>
+ </div>
+</div>
 <div id="audio-dialog" class="switch-confirm" role="dialog" aria-modal="true" aria-labelledby="audio-heading" hidden>
  <div class="card">
   <div class="top"><h2 id="audio-heading">Cloister Bell alerts</h2><button type="button" id="audio-close">Close</button></div>
@@ -629,7 +656,7 @@ body[data-alarm=critical] .health-console .gauge{background:radial-gradient(elli
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
-const titles={rack:'Rack overview',services:'Services',switches:'Smart switches',activity:'Activity',system:'System'};
+const titles={rack:'Rack overview',services:'Services',switches:'Smart switches',activity:'Activity',system:'System','night-shift':'Night Shift'};
 const state={link:'fresh', usb:true, vm:'Off', world:'Offline', join:false, confirming:false, events:[], check:0};
 const pages=Object.keys(titles);let currentPage='rack', pageSlide=null, pageDrag=null;
 const pageStage=el('page-stage');
@@ -715,7 +742,7 @@ pageStage.addEventListener('focusin',e=>{
 });
 function step(direction,swipeMotion=null){const next=pages[pages.indexOf(currentPage)+direction];if(next)show(next,swipeMotion)}
 function show(page,swipeMotion=null){
- if(!pages.includes(page)||!el('update-dialog').hidden||!el('audio-dialog').hidden)return;
+ if(!pages.includes(page)||!el('update-dialog').hidden||!el('audio-dialog').hidden||!el('night-shift-dialog').hidden)return;
  finishPageSlide();
  const outgoing=currentPage,direction=pages.indexOf(page)-pages.indexOf(outgoing);
  const animate=swipeMotion&&direction!==0&&!reduceMotion.matches;
@@ -733,6 +760,7 @@ function show(page,swipeMotion=null){
  render();
  syncGlobeMotion();
  if(page==='switches'&&switchLive&&(!switchReadAt||Date.now()-switchReadAt>12000))refreshSwitches();
+ if(page==='night-shift')refreshNightShift();
 }
 function event(message){
  state.events.unshift({message,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:false})});
@@ -881,7 +909,7 @@ applyFlip();
 
 let swipe=null, blockClickUntil=0;
 const gestureSurface=document.querySelector('.shell');
-const modalOpen=()=>!el('switch-confirm').hidden||!el('confirm').hidden||!el('update-dialog').hidden||!el('audio-dialog').hidden;
+const modalOpen=()=>!el('switch-confirm').hidden||!el('confirm').hidden||!el('update-dialog').hidden||!el('audio-dialog').hidden||!el('night-shift-dialog').hidden;
 function cancelSwipe(animate=false){
  if(swipe?.axis==='horizontal')blockClickUntil=Date.now()+550;
  swipe=null;
@@ -1655,6 +1683,61 @@ async function refreshHealth(){
  }catch(_){snapshot=null;monitorFailed=true;recordTelemetry(null);bufferFlight(null)}
  finally{clearTimeout(timer);render();setTimeout(refreshHealth,15000)}
 }
+
+let nightSnapshot=null, nightRefreshing=false, nightSubmitting=false, nightNotice='';
+function paintNightShift(){
+ const state=nightSnapshot;
+ for(const [id,data] of [['night-shift-off',state?.shutdown],['night-shift-on',state?.wake]]){
+  el(id).textContent=data?.armed?(data.next??'Armed · next run unavailable'):data?'Not armed':'—';
+ }
+ el('night-shift-early').disabled=!switchLive||!state?.can_shutdown||nightSubmitting;
+ el('night-shift-status').textContent=nightNotice||(!switchLive?'Preview only. No power controls are connected.':
+  !state?'Night Shift status unavailable.':!state.installed?'Schedule status only. Early shutdown needs the local bridge.':
+  state.busy?'Shutdown checks running.':state.result==='off-confirmed'?'The last request confirmed TARDIS was off.':
+  state.result==='not-confirmed'?'The last request did not confirm shutdown. Check the Pi log.':
+  !state.wake.armed?'Arm the morning wake timer before using early shutdown.':'Ready.');
+}
+async function refreshNightShift(){
+ if(!switchLive){paintNightShift();return}
+ if(nightRefreshing)return;
+ nightRefreshing=true;
+ const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),7000);
+ try{
+  const res=await fetch('/api/v2/night-shift',{cache:'no-store',signal:abort.signal});
+  if(!res.ok)throw Error();
+  nightSnapshot=await res.json();
+ }catch(_){nightSnapshot=null}
+ finally{clearTimeout(timer);nightRefreshing=false;paintNightShift()}
+}
+function closeNightShift(){
+ el('night-shift-dialog').hidden=true;
+ el('night-shift-early').focus();
+}
+el('night-shift-refresh').onclick=()=>{nightNotice='';refreshNightShift()};
+el('night-shift-early').onclick=()=>{
+ if(el('night-shift-early').disabled)return;
+ finishPageSlide();el('night-shift-dialog').hidden=false;el('night-shift-cancel').focus();
+};
+el('night-shift-cancel').onclick=closeNightShift;
+el('night-shift-dialog').addEventListener('keydown',event=>{
+ if(event.key==='Escape'){event.stopPropagation();closeNightShift()}
+ if(event.key==='Tab'){event.preventDefault();el(document.activeElement===el('night-shift-cancel')?'night-shift-confirm':'night-shift-cancel').focus()}
+});
+el('night-shift-confirm').onclick=async()=>{
+ if(el('night-shift-dialog').hidden||nightSubmitting)return;
+ closeNightShift();nightSubmitting=true;nightNotice='Requesting graceful shutdown…';paintNightShift();
+ const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),9500);
+ try{
+  const res=await fetch('/api/v2/night-shift/shutdown',{method:'POST',cache:'no-store',
+   headers:{'Content-Type':'application/json'},signal:abort.signal,
+   body:JSON.stringify({confirm:'graceful-shutdown-tardis'})});
+  if(!res.ok){const data=await res.json();throw Error(data.error||'Request refused.');}
+  nightSnapshot=null;nightNotice='Request accepted. Waiting for confirmation.';
+  setTimeout(()=>{nightNotice='';refreshNightShift()},2000);
+ }catch(error){nightNotice=error.name==='AbortError'?'Request unconfirmed. Refresh status before trying again.':error.message;}
+ finally{clearTimeout(timer);nightSubmitting=false;paintNightShift()}
+};
+setInterval(()=>{if(currentPage==='night-shift'&&!document.hidden)refreshNightShift()},8000);
 
 if(!switchLive)for(const sample of [18,24,19,29,27,35,22,19,26,24,17,23,34,25,24])recordTelemetry(sample);
 drawSwitches();show('rack');

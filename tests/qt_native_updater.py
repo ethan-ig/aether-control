@@ -21,7 +21,7 @@ script = r"""(async()=>{
   assert(innerWidth===800&&innerHeight===480,'viewport');
   assert(await until(()=>el('health-state').textContent==='Critical'),'a 96% media volume beats normal CPU, RAM and boot disk');
   assert(el('health-score').textContent==='30'&&document.documentElement.scrollHeight<=innerHeight,'hero fits');
-  assert(document.querySelectorAll('nav .nav-icon').length===5&&el('main-instrument').querySelector('circle.bezel'),'instrument theme across the navigation and main dial');
+  assert(document.querySelectorAll('nav .nav-icon').length===6&&el('main-instrument').querySelector('circle.bezel'),'instrument theme across the navigation and main dial');
   assert(document.body.dataset.alarm==='critical'&&!el('red-alert').hidden,'major fault switches the full console to red');
   assert(flightRecords.length===1&&flightRecords[0].frames[0].volume.use===96,'recorder saves the trigger readings');
   const capturedAt=flightRecords[0].at;
@@ -149,6 +149,18 @@ script = r"""(async()=>{
   el('bell-mute').click();assert(el('bell-mute').getAttribute('aria-pressed')==='true','mute persists');
   el('audio-close').click();
   assert(document.documentElement.scrollHeight<=innerHeight,'System fits');
+  document.querySelector('nav [data-page=night-shift]').click();
+  assert(await until(()=>!el('night-shift-early').disabled),'Night Shift reads live timer status');
+  assert(el('title').textContent==='Night Shift'&&document.documentElement.scrollHeight<=innerHeight,'Night Shift tab fits');
+  assert(el('night-shift-on').textContent.includes('08:00')&&el('night-shift-off').textContent.includes('23:00'),'both real scheduled times present');
+  const earlyCalls=async()=> (await (await fetch('/fixture-calls')).json()).night;
+  el('night-shift-early').click();
+  assert(!el('night-shift-dialog').hidden,'power action needs confirmation');
+  el('night-shift-cancel').click();assert((await earlyCalls())===0,'cancel leaves power alone');
+  el('night-shift-early').click();el('night-shift-confirm').click();el('night-shift-confirm').click();
+  assert(await until(()=>el('night-shift-status').textContent.includes('Request accepted'))&&(await earlyCalls())===1,'confirm sends a single graceful request');
+  document.querySelector('nav [data-page=system]').click();
+
   assert(!el('updater-link').hidden,'native button visible');
   el('updater-link').click();
   assert(await until(()=>!el('update-install').hidden),'update and rollback discovered');

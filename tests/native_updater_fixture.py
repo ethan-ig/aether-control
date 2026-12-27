@@ -30,6 +30,16 @@ def rack_health():
                    events=[])
 
 app.view_functions["v2_rack_health"] = rack_health
+calls["night"] = 0
+app.view_functions["night_shift_status"] = lambda: jsonify(ok=True,
+    wake={"armed": True, "next": "Sun 2026-12-27 08:00:00 EST"},
+    shutdown={"armed": True, "next": "Sat 2026-12-26 23:00:00 EST"},
+    installed=True, busy=False, result="idle", can_shutdown=True)
+def fake_early():
+    calls["night"] += 1
+    return jsonify(ok=True), 202
+app.view_functions["night_shift_shutdown"] = fake_early
+
 app.add_url_rule("/fixture-calls", view_func=lambda: jsonify(calls))
 server = make_server("127.0.0.1", 0, app)
 print(f"http://127.0.0.1:{server.server_port}/", flush=True)
