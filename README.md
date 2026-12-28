@@ -28,6 +28,11 @@ and System.
   12 seconds) only in that browser. The bundled sound is an original
   two-strike bell; the [Cloister Bell reference](https://www.youtube.com/watch?v=JK2KGTygynU)
   is not bundled or streamed. Mute can be toggled independently.
+- **Overnight screen blanking** runs from **9 PM to 8 AM Eastern** every
+  day. After one minute without input, the live dashboard goes black.
+  The first tap only wakes the screen. This blanks the kiosk in software;
+  it does not switch off the physical backlight, suspend the Pi, stop
+  transfers, or change Night Shift's server schedule.
 - The standalone HTML uses demo data, not the local APIs.
 
 ### Incident playback

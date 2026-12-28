@@ -449,6 +449,14 @@ body[data-alarm=critical] .health-console .gauge{background:radial-gradient(elli
 #night-shift .night-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 #night-shift-status{min-height:2.4em;margin:10px 0}
 @media(max-width:480px){#night-shift .night-grid{grid-template-columns:1fr}}
+/* Blank only the kiosk; dashboard reads and alarms keep running. */
+#screen-sleep:not([hidden]){
+ position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483647;display:block;width:100%;height:100%;
+ margin:0;padding:0;border:0;border-radius:0;outline:0;background:#000;box-shadow:none;
+ cursor:none;touch-action:manipulation;
+}
+body[data-screen-asleep] .shell{visibility:hidden}
+body[data-screen-asleep] .shell *{animation-play-state:paused!important}
 </style></head>
 <body>
 <div class="shell">
@@ -656,6 +664,7 @@ body[data-alarm=critical] .health-console .gauge{background:radial-gradient(elli
  </div>
 </div>
 </div>
+<button id="screen-sleep" type="button" aria-label="Wake touchscreen" hidden></button>
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
@@ -912,7 +921,7 @@ applyFlip();
 
 let swipe=null, blockClickUntil=0;
 const gestureSurface=document.querySelector('.shell');
-const modalOpen=()=>!el('switch-confirm').hidden||!el('confirm').hidden||!el('update-dialog').hidden||!el('audio-dialog').hidden||!el('night-shift-dialog').hidden;
+const modalOpen=()=>!el('screen-sleep').hidden||!el('switch-confirm').hidden||!el('confirm').hidden||!el('update-dialog').hidden||!el('audio-dialog').hidden||!el('night-shift-dialog').hidden;
 function cancelSwipe(animate=false){
  if(swipe?.axis==='horizontal')blockClickUntil=Date.now()+550;
  swipe=null;
@@ -1265,7 +1274,7 @@ function paintWorld(angle){
 }
 let globeFrame=0,globeLast=null,globeAngle=.3;
 function globeVisible(){
- return !document.hidden&&!reduceMotion.matches&&currentPage==='rack'&&!el('health-home').hidden;
+ return el('screen-sleep').hidden&&!document.hidden&&!reduceMotion.matches&&currentPage==='rack'&&!el('health-home').hidden;
 }
 function globeTick(now){
  globeFrame=0;
@@ -1784,6 +1793,64 @@ el('night-shift-confirm').onclick=async()=>{
  finally{clearTimeout(timer);nightSubmitting=false;paintNightShift()}
 };
 setInterval(()=>{if(currentPage==='night-shift'&&!document.hidden)refreshNightShift()},8000);
+
+// Automatic overnight blanking is separate from Night Shift server power.
+const sleepClock=new Intl.DateTimeFormat('en-US',{
+ timeZone:'America/New_York',hourCycle:'h23',hour:'2-digit',minute:'2-digit'
+});
+const sleepIdleMs=60_000;
+const sleepScreen=el('screen-sleep');
+let lastScreenInput=performance.now(), screenFocus=null, screenWakeKey=null;
+function overnightClock(date){
+ const {hour,minute}=Object.fromEntries(sleepClock.formatToParts(date).map(({type,value})=>[type,Number(value)]));
+ const inWindow=hour>=21||hour<8;
+ // Being idle before 9 PM does not count toward the first minute of the window.
+ return {inWindow,eligible:inWindow&&(hour!==21||minute!==0)};
+}
+function wakeScreen(now=performance.now()){
+ lastScreenInput=now;
+ if(sleepScreen.hidden)return;
+ sleepScreen.hidden=true;
+ delete document.body.dataset.screenAsleep;
+ if(screenFocus?.isConnected)screenFocus.focus({preventScroll:true});
+ screenFocus=null;
+ syncGlobeMotion();
+}
+function tickScreenSleep(date=new Date(),now=performance.now()){
+ if(!switchLive)return;
+ const {inWindow,eligible}=overnightClock(date);
+ if(!inWindow){if(!sleepScreen.hidden)wakeScreen(now);return;}
+ if(document.hidden||!eligible||now-lastScreenInput<sleepIdleMs||!sleepScreen.hidden)return;
+ screenFocus=document.activeElement;
+ cancelSwipe();
+ document.body.dataset.screenAsleep='';
+ sleepScreen.hidden=false;
+ sleepScreen.focus({preventScroll:true});
+ syncGlobeMotion();
+}
+if(switchLive){
+ const activity=()=>{if(sleepScreen.hidden)lastScreenInput=performance.now()};
+ for(const type of ['pointerdown','pointerup','pointermove','wheel','touchstart','touchend','touchmove']){
+  document.addEventListener(type,activity,{capture:true,passive:true});
+ }
+ sleepScreen.addEventListener('click',event=>{
+  event.preventDefault();event.stopImmediatePropagation();wakeScreen();
+ });
+ // Intercept the wake key before shortcuts or an open confirmation can see it.
+ window.addEventListener('keydown',event=>{
+  if(!sleepScreen.hidden||event.code===screenWakeKey){
+   event.preventDefault();event.stopImmediatePropagation();
+   if(!sleepScreen.hidden){screenWakeKey=event.code;wakeScreen()}
+  }else activity();
+ },true);
+ window.addEventListener('keyup',event=>{
+  if(event.code!==screenWakeKey)return;
+  screenWakeKey=null;event.preventDefault();event.stopImmediatePropagation();
+ },true);
+ window.addEventListener('blur',()=>{screenWakeKey=null});
+ document.addEventListener('visibilitychange',()=>tickScreenSleep());
+ setInterval(tickScreenSleep,1000);
+}
 
 if(!switchLive)for(const sample of [18,24,19,29,27,35,22,19,26,24,17,23,34,25,24])recordTelemetry(sample);
 drawSwitches();show('rack');

@@ -1,7 +1,7 @@
 # Temporary TARDIS migration dial
 
 The backend is off by default. Existing rack health, Flight Recorder, and
-alerts still run; Night Watch was removed independently.
+alerts still run, including while the overnight kiosk screen is blank.
 
 If root SSH from the Pi to Proxmox already works and the host key is verified, run
 `bash scripts/connect-tardis-migration.sh PROXMOX_HOST TOTAL_BYTES RESUME_BYTES INVOCATION_ID`.
