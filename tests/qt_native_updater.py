@@ -43,15 +43,15 @@ script = r"""(async()=>{
   const sleepAt=(iso,idle)=>tickScreenSleep(new Date(iso),lastScreenInput+idle);
   const screen=el('screen-sleep'), rackButton=document.querySelector('nav [data-page=rack]');
   const utc=(day,hhmm)=>'2026-12-'+day+'T'+hhmm+':00Z';
-  sleepAt(utc('28','01:59'),61_000);
-  assert(screen.hidden,'8:59 PM Eastern is outside the schedule');
-  sleepAt(utc('28','02:00'),61_000);
-  assert(screen.hidden,'no pre-9 PM idle counted for first minute');
-  sleepAt(utc('28','02:01'),59_999);
+  sleepAt(utc('28','00:59'),61_000);
+  assert(screen.hidden,'7:59 PM Eastern is outside the schedule');
+  sleepAt(utc('28','01:00'),61_000);
+  assert(screen.hidden,'no pre-8 PM idle counted for first minute');
+  sleepAt(utc('28','01:01'),59_999);
   assert(screen.hidden,'do not blank before 60 seconds of inactivity');
   rackButton.focus();
-  sleepAt(utc('28','02:01'),60_000);
-  assert(!screen.hidden&&document.elementFromPoint(400,240)===screen&&getComputedStyle(screen).backgroundColor==='rgb(0, 0, 0)','full black touch target at 9:01 PM '+JSON.stringify({hidden:screen.hidden,top:document.elementFromPoint(400,240)?.outerHTML.slice(0,160),bg:getComputedStyle(screen).backgroundColor,clock:overnightClock(new Date(utc('28','02:01'))),vis:document.visibilityState}));
+  sleepAt(utc('28','01:01'),60_000);
+  assert(!screen.hidden&&document.elementFromPoint(400,240)===screen&&getComputedStyle(screen).backgroundColor==='rgb(0, 0, 0)','full black touch target at 8:01 PM '+JSON.stringify({hidden:screen.hidden,top:document.elementFromPoint(400,240)?.outerHTML.slice(0,160),bg:getComputedStyle(screen).backgroundColor,clock:overnightClock(new Date(utc('28','01:01'))),vis:document.visibilityState}));
   assert(!globeVisible()&&document.visibilityState==='visible','kiosk stays alive but globe stops painting');
   document.elementFromPoint(400,240).click();
   assert(screen.hidden&&document.activeElement===rackButton&&currentPage==='rack','wake tap restores focus but never activates underlying control');
@@ -61,7 +61,7 @@ script = r"""(async()=>{
   assert(!screen.hidden,'7:59 AM Eastern still permits blanking');
   sleepAt(utc('28','13:00'),60_000);
   assert(screen.hidden,'wakes automatically at 8 AM');
-  assert(overnightClock(new Date('2026-07-01T01:00:00Z')).inWindow&&
+  assert(overnightClock(new Date('2026-07-01T00:00:00Z')).inWindow&&
    !overnightClock(new Date('2026-07-01T12:00:00Z')).inWindow,'summer DST boundaries follow Eastern time');
   sleepAt(utc('28','09:00'),61_000);
   const press=(type,repeat=false)=>window.dispatchEvent(new KeyboardEvent(type,{key:'Enter',code:'Enter',repeat,cancelable:true}));

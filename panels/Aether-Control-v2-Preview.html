@@ -1798,14 +1798,14 @@ setInterval(()=>{if(currentPage==='night-shift'&&!document.hidden)refreshNightSh
 const sleepClock=new Intl.DateTimeFormat('en-US',{
  timeZone:'America/New_York',hourCycle:'h23',hour:'2-digit',minute:'2-digit'
 });
-const sleepIdleMs=60_000;
+const sleepIdleMs=60_000, sleepStartHour=20, sleepEndHour=8;
 const sleepScreen=el('screen-sleep');
 let lastScreenInput=performance.now(), screenFocus=null, screenWakeKey=null;
 function overnightClock(date){
  const {hour,minute}=Object.fromEntries(sleepClock.formatToParts(date).map(({type,value})=>[type,Number(value)]));
- const inWindow=hour>=21||hour<8;
- // Being idle before 9 PM does not count toward the first minute of the window.
- return {inWindow,eligible:inWindow&&(hour!==21||minute!==0)};
+ const inWindow=hour>=sleepStartHour||hour<sleepEndHour;
+ // Being idle before the start hour does not count toward the first minute of the window.
+ return {inWindow,eligible:inWindow&&(hour!==sleepStartHour||minute!==0)};
 }
 function wakeScreen(now=performance.now()){
  lastScreenInput=now;
